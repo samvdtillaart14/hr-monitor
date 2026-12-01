@@ -225,9 +225,9 @@ struct AgeOrb: View {
     var size: CGFloat = 250
     var body: some View {
         ZStack {
-            Circle().fill(RadialGradient(colors: [.black, Theme.hex(0x1D3B5C), Theme.hex(0x3E7FBF).opacity(0.8)], center: .center, startRadius: size * 0.16, endRadius: size * 0.52))
-                .overlay(Circle().stroke(Theme.hex(0x6FA6E8).opacity(0.6), lineWidth: 2))
-                .shadow(color: Theme.hex(0x3E7FBF).opacity(0.5), radius: 30)
+            Circle().fill(RadialGradient(colors: [.black, Theme.hex(0x1D3B5C), Theme.hex(0x1E6BFF).opacity(0.8)], center: .center, startRadius: size * 0.16, endRadius: size * 0.52))
+                .overlay(Circle().stroke(Theme.hex(0x2D8CFF).opacity(0.6), lineWidth: 2))
+                .shadow(color: Theme.hex(0x1E6BFF).opacity(0.5), radius: 30)
             VStack(spacing: 6) {
                 Text(bio.map { String(format: "%.0f", $0) } ?? "--").font(Theme.number(size * 0.22)).monospacedDigit()
                 Text("BIOLOGISCHE LEEFTIJD").font(Theme.label).tracking(1.5)
@@ -236,7 +236,7 @@ struct AgeOrb: View {
                 }
                 if bio != nil && size > 200 {
                     Text(String(format: L("%.0f jaar %@"), abs(offset), offset >= 0 ? "ouder" : "jonger"))
-                        .font(.headline).foregroundStyle(offset > 0 ? DV.poor : Theme.hex(0x8EC5FF))
+                        .font(.headline).foregroundStyle(offset > 0 ? DV.poor : Theme.hex(0x00D5FF))
                 }
             }
         }
@@ -304,7 +304,7 @@ struct HealthspanView: View {
             Text("WEEKOVERZICHT · \(week.start.formatted(.dateTime.locale(DV.nl).day().month(.abbreviated))) – \(Date().formatted(.dateTime.locale(DV.nl).day().month(.abbreviated)))")
                 .font(Theme.label).tracking(1.5).foregroundStyle(Theme.muted)
             HStack {
-                VStack { Text(hasData ? String(format: "%.0f", abs(offset)) : "--").font(Theme.number(24)).foregroundStyle(hasData && offset > 0 ? DV.poor : Theme.hex(0x8EC5FF))
+                VStack { Text(hasData ? String(format: "%.0f", abs(offset)) : "--").font(Theme.number(24)).foregroundStyle(hasData && offset > 0 ? DV.poor : Theme.hex(0x00D5FF))
                     Text(offset >= 0 ? "JAAR OUDER" : "JAAR JONGER").font(Theme.label).tracking(1) }.frame(maxWidth: .infinity)
                 AgeOrb(bio: hasData ? age + offset : nil, offset: offset, size: 140).frame(width: 150)
                 VStack { Text(hasData ? String(format: "%.0f%%", AgeModel.pace(offset: offset) * 100) : "--").font(Theme.number(24))
@@ -321,7 +321,7 @@ struct HealthspanView: View {
                 Chart {
                     ForEach(hist, id: \.start) { w in
                         LineMark(x: .value("Week", Date(timeIntervalSince1970: w.start)), y: .value("Leeftijd", w.bio), series: .value("s", "Biologisch"))
-                            .foregroundStyle(Theme.hex(0x8EC5FF)).symbol(.circle)
+                            .foregroundStyle(Theme.hex(0x00D5FF)).symbol(.circle)
                         LineMark(x: .value("Week", Date(timeIntervalSince1970: w.start)), y: .value("Leeftijd", age - (Date().timeIntervalSince1970 - w.start) / 31_557_600), series: .value("s", "Kalender"))
                             .foregroundStyle(Theme.muted).lineStyle(StrokeStyle(dash: [4, 4]))
                     }

@@ -11,7 +11,7 @@ struct StressDetailView: View {
     @State private var today: [[Int]] = []     // [dag, niet-actief, slaap] × [laag, middel, hoog] in min
     @State private var typical: [[Int]]? = nil
 
-    private static let colors = [Theme.hex(0x6FA6E8), DV.good, DV.poor]
+    private static let colors = [Theme.hex(0x2D8CFF), DV.good, DV.poor]
     private static let names = ["Laag", "Middel", "Hoog"]
 
     var body: some View {
