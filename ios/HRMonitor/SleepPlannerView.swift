@@ -2,7 +2,7 @@ import SwiftUI
 import WhoopScores
 
 /// Kleur voor slaap (zelfde als de slaapring op Vandaag).
-private let sleepColor = Theme.hex(0x8FA8C8)
+private let sleepColor = Theme.sleepBlue
 
 private func clock(_ d: Date) -> String { SleepAlarm.clock(d) }
 private func hm(_ m: Double) -> String { SleepPlanner.hm(m) }

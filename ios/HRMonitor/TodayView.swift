@@ -199,7 +199,7 @@ struct TodayView: View {
         HStack(spacing: 10) {
             NavigationLink { SleepDetailView(model: scores) } label: {
                 ScoreRing(label: "Slaap", value: sleepPerf.map { Double($0) / 100 },
-                          text: sleepPerf.map { "\($0)%" } ?? "--", color: Theme.hex(0x8FA8C8))
+                          text: sleepPerf.map { "\($0)%" } ?? "--", color: Theme.sleepBlue)
             }
             NavigationLink { RecoveryDetailView(model: scores) } label: {
                 ScoreRing(label: "Herstel", value: recoveryNow.map { Double($0) / 100 },
@@ -268,7 +268,7 @@ struct TodayView: View {
                 Chart {
                     if let n = night {
                         RectangleMark(xStart: .value("", max(n.onset, Calendar.current.startOfDay(for: day))), xEnd: .value("", n.wake))
-                            .foregroundStyle(Theme.hex(0x8FA8C8).opacity(0.12))
+                            .foregroundStyle(Theme.sleepBlue.opacity(0.12))
                     }
                     ForEach(stress.indices, id: \.self) { i in
                         LineMark(x: .value("Tijd", stress[i].t), y: .value("Stress", stress[i].v))
