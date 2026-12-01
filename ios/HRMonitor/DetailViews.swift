@@ -5,8 +5,8 @@ import WhoopScores
 // MARK: gedeelde bouwstenen
 
 enum DV {
-    static let sleep = Theme.hex(0x8FA8C8)
-    static let poor = Theme.hex(0xF5A742), fair = Theme.hex(0x9AA1A9), good = Theme.hex(0x6BEAA3)
+    static let sleep = Theme.sleepBlue
+    static let poor = Theme.hex(0xFF8A00), fair = Theme.hex(0x9AA1A9), good = Theme.accent
     static let wakeC = Theme.hex(0xD6D9DD), lightC = Theme.hex(0xA5A0EA), deepC = Theme.hex(0xEE9BEF), remC = Theme.hex(0xA45CE0)
     static let strainC = Theme.zones[1].color
 
@@ -19,7 +19,7 @@ enum DV {
     static func clock(_ d: Date) -> String { d.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: nl)) }
     static func recoveryColor(_ r: Int?) -> Color {
         guard let r else { return Theme.muted }
-        return r >= 67 ? Theme.accent : r >= 34 ? Theme.zones[3].color : Theme.hr
+        return r >= 67 ? Theme.accent : r >= 34 ? Theme.warn : Theme.hr
     }
     static func mean(_ v: [Double]) -> Double? { v.isEmpty ? nil : v.reduce(0, +) / Double(v.count) }
     static func sd(_ v: [Double]) -> Double? {

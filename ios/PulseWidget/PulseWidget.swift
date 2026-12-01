@@ -21,15 +21,15 @@ struct Provider: TimelineProvider {
     }
 }
 
-private let accent = Color(red: 0, green: 0.945, blue: 0.624)
+private let accent = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0, green: 1, blue: 0.353, alpha: 1) : UIColor(red: 0, green: 0.7, blue: 0.235, alpha: 1) })
 private func recColor(_ r: Int?) -> Color {
     guard let r else { return .gray }
-    return r >= 67 ? accent : r >= 34 ? Color(red: 1, green: 0.8, blue: 0.2) : Color(red: 1, green: 0.3, blue: 0.37)
+    return r >= 67 ? accent : r >= 34 ? Color(red: 1, green: 0.84, blue: 0.04) : Color(red: 1, green: 0.176, blue: 0.29)
 }
 private func hex(_ v: UInt32) -> Color {
     Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
 }
-private let sleepC = hex(0x8FA8C8), strainC = hex(0x3B82F6), lineC = Color.primary.opacity(0.1)
+private let sleepC = hex(0x5AA2FF), strainC = hex(0x2F8CFF), lineC = Color.primary.opacity(0.1)
 
 /// Zelfde ring als op Vandaag: grijze baan, gekleurde boog, getal in het midden, label eronder.
 struct WidgetRing: View {
