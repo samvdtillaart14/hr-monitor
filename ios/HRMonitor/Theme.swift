@@ -21,10 +21,10 @@ enum Theme {
     static let line = dyn(0x000000, 0xFFFFFF, la: 0.08, da: 0.08)
     static let text = dyn(0x111418, 0xF2F4F6)
     static let muted = dyn(0x5F6873, 0x8A939E)
-    static let accent = dyn(0x00B33C, 0x00FF5A)
-    static let sleepBlue = dyn(0x2F6FE0, 0x5AA2FF)
-    static let warn = dyn(0xE0A800, 0xFFD60A)
-    static let hr = dyn(0xE01E3C, 0xFF2D4A)
+    static let accent = dyn(0x00B83A, 0x00FF5A)
+    static let sleepBlue = dyn(0x0096C7, 0x00D5FF)
+    static let warn = dyn(0xD4A000, 0xFFE600)
+    static let hr = dyn(0xE0002B, 0xFF1744)
     /// Voor subtiele vlakken (was wit met lage dekking).
     static func faint(_ a: Double) -> Color { dyn(0x000000, 0xFFFFFF, la: a, da: a) }
     static let radius: CGFloat = 20
@@ -36,8 +36,8 @@ enum Theme {
     static let label = Font.system(size: 11, weight: .semibold)
 
     static let zones: [(name: String, color: Color, upTo: Double)] = [
-        ("Rust", hex(0x6B7280), 0.5), ("Zone 1", hex(0x2F8CFF), 0.6), ("Zone 2", hex(0x00FF5A), 0.7),
-        ("Zone 3", hex(0xFFD60A), 0.8), ("Zone 4", hex(0xFF8A00), 0.9), ("Zone 5", hex(0xFF2D4A), 9)
+        ("Rust", hex(0x6B7280), 0.5), ("Zone 1", hex(0x1E6BFF), 0.6), ("Zone 2", hex(0x00FF5A), 0.7),
+        ("Zone 3", hex(0xFFE600), 0.8), ("Zone 4", hex(0xFF7A00), 0.9), ("Zone 5", hex(0xFF1744), 9)
     ]
     /// Zone 0–5 op basis van de hartslagreserve, met max- en rust-HR uit je profiel (zelfde zones als de belasting).
     static func zoneIndex(_ bpm: Int, profile: Calibration.Profile = UserProfile.current) -> Int {

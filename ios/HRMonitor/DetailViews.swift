@@ -6,8 +6,8 @@ import WhoopScores
 
 enum DV {
     static let sleep = Theme.sleepBlue
-    static let poor = Theme.hex(0xFF8A00), fair = Theme.hex(0x9AA1A9), good = Theme.accent
-    static let wakeC = Theme.hex(0xD6D9DD), lightC = Theme.hex(0xA5A0EA), deepC = Theme.hex(0xEE9BEF), remC = Theme.hex(0xA45CE0)
+    static let poor = Theme.hex(0xFF7A00), fair = Theme.hex(0x9AA1A9), good = Theme.accent
+    static let wakeC = Theme.hex(0xD6D9DD), lightC = Theme.hex(0x8C7BFF), deepC = Theme.hex(0xFF4DDC), remC = Theme.hex(0xB44DFF)
     static let strainC = Theme.zones[1].color
 
     static func hm(_ min: Double) -> String {
