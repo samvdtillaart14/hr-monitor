@@ -42,6 +42,10 @@ public struct Calibration: Codable, Equatable, Sendable {
         public var minHistory: Int = 4
         /// true = `baseline` komt uit je eigen data (kalibratie op je Whoop-export)
         public var baselinePersonal: Bool = false
+        /// Spreiding van de basislijn: je eigen nachten wegen mee alsof de gekalibreerde spreiding uit zoveel
+        /// extra nachten komt. Met maar een paar nachten is de eigen spreiding vaak heel klein, waardoor een
+        /// gewone nacht al als uitschieter telt (herstel 88–97 %). nil/0 = alleen eigen nachten.
+        public var priorNights: Int? = nil
     }
     public struct Sleep: Codable, Equatable, Sendable {
         public var needBaseMin: Double = 460, needPerDebtMin: Double = 0.3, needPerStrainMin: Double = 3, strainRef: Double = 10
@@ -104,6 +108,22 @@ public struct Calibration: Codable, Equatable, Sendable {
 
     public init() {}
     public static let standard = Calibration()
+
+    /// Standaard in de app zolang er geen eigen kalibratie is geladen: de modelvorm uit de kalibratie op
+    /// een Whoop-export (alleen gewichten en slaapbehoefte, geen persoonlijke basislijn). Slaap telt daarin
+    /// veel zwaarder mee voor herstel dan in `standard`, en slaapschuld/belasting verhogen de slaapbehoefte zoals bij Whoop.
+    public static let whoopLike: Calibration = {
+        var c = Calibration()
+        c.recovery.intercept = 0.03
+        c.recovery.wHrv = 0.14; c.recovery.wRhr = -0.016; c.recovery.wResp = -0.16; c.recovery.wSleep = 1.19
+        c.recovery.wTemp = 0.018; c.recovery.wHrvSleep = 1.06
+        c.recovery.wSuf = 2.26; c.recovery.wEff = -0.22; c.recovery.wCons = -0.57
+        c.recovery.sleepRef = 0.64; c.recovery.sufRef = 0.67; c.recovery.effRef = 0.83; c.recovery.consRef = 0.575
+        c.recovery.baseline.lnHrvSd = 0.3; c.recovery.baseline.rhrSd = 4
+        c.recovery.priorNights = 10
+        c.sleep.needBaseMin = 471; c.sleep.needPerDebtMin = 0.93; c.sleep.needPerStrainMin = 7.35
+        return c
+    }()
 
     /// Laadt een kalibratie; ontbrekende velden (oudere bestanden) krijgen de standaardwaarde.
     public static func load(from url: URL) throws -> Calibration {

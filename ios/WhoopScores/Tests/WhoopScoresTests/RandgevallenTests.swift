@@ -188,4 +188,37 @@ final class RandgevallenTests: XCTestCase {
         let d = WhoopScores.detectSleep(eps, cal)
         XCTAssertEqual(d.periods.first?.lowerBound ?? -1, 60, accuracy: 6)
     }
+
+    // MARK: lopende nacht en basislijn-spreiding (02-12-2026)
+
+    func testNightInProgressMidNight() {
+        // tz 0: wakker om 00:30, nu 00:31 → nog bezig; om 07:00 → niet meer (blijft op = echte korte nacht).
+        let wake = 86400.0 * 10 + 30 * 60
+        XCTAssertTrue(WhoopScores.nightInProgress(wake: wake, now: wake + 60, tzOffsetMin: 0, cal))
+        XCTAssertFalse(WhoopScores.nightInProgress(wake: wake, now: wake + 6.5 * 3600, tzOffsetMin: 0, cal))
+        // Gewoon wakker om 07:24: nooit "bezig".
+        let morning = 86400.0 * 10 + 7 * 3600 + 24 * 60
+        XCTAssertFalse(WhoopScores.nightInProgress(wake: morning, now: morning + 60, tzOffsetMin: 0, cal))
+        // Wakker om 23:50 (na een vroeg blok): ook nog bezig.
+        XCTAssertTrue(WhoopScores.nightInProgress(wake: 86400.0 * 10 - 600, now: 86400.0 * 10, tzOffsetMin: 0, cal))
+    }
+
+    func testNarrowOwnSpreadDoesNotInflateRecovery() {
+        // Zes bijna gelijke nachten (HRV 30±0,5): een nacht met HRV 34 en matige slaap is geen topherstel.
+        let hist = (0..<6).map { NightMetrics(hrv: 30 + Double($0 % 2) - 0.5, rhr: 55, resp: 15, sleepPerf: 70, skinTemp: 33.5) }
+        let n = NightMetrics(hrv: 34, rhr: 55, resp: 15, sleepPerf: 60, skinTemp: 33.5)
+        var c = Calibration.whoopLike
+        let shrunk = WhoopScores.recovery(n, history: hist, c)
+        c.recovery.priorNights = 0
+        let raw = WhoopScores.recovery(n, history: hist, c)
+        XCTAssertGreaterThan(raw, 85, "zonder demping telt HRV 34 als enorme uitschieter")
+        XCTAssertLessThan(shrunk, 75)
+    }
+
+    func testWhoopLikeShortSleepGivesLowRecovery() {
+        // 1 uur slaap met normale HRV: herstel laag, niet 88 %.
+        let hist = (0..<6).map { NightMetrics(hrv: 30 + Double($0 % 3), rhr: 55, resp: 15, sleepPerf: 70, skinTemp: 33.5) }
+        let n = NightMetrics(hrv: 31, rhr: 55, resp: 15, sleepPerf: 7, skinTemp: 33.5, sufficiency: 15, efficiency: 90, consistency: 40)
+        XCTAssertLessThan(WhoopScores.recovery(n, history: hist, .whoopLike), 30)
+    }
 }
