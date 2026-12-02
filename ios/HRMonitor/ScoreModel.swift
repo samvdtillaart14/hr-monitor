@@ -214,7 +214,7 @@ final class ScoreModel: ObservableObject {
     /// - awake: periodes dat het telefoonscherm aan stond; die minuten zijn nooit slaap.
     nonisolated static func compute(_ input: [(Date, [Sample], [Sample])], _ c: Calibration, prior: [NightMetrics] = [],
                                     personalBaseline: Bool = false, awake: [Range<Double>] = [],
-                                    manual: [String: Range<Double>] = [:]) -> ([Night], [DayLoad]) {
+                                    manual: [String: Range<Double>] = [:], now: Date = Date()) -> ([Night], [DayLoad]) {
         var nights: [Night] = [], days: [DayLoad] = [], history: [NightMetrics] = prior
         var prevStrain = 0.0
         let tz = Double(TimeZone.current.secondsFromGMT()) / 60
@@ -237,6 +237,8 @@ final class ScoreModel: ObservableObject {
             let edit = manual[DayStore.dayFmt.string(from: date)]
             guard nightS.count > (edit == nil ? 1800 : 60),
                   let r = WhoopScores.analyzeNight(nightS, c, baseline: base, awake: awake, manual: edit) else { continue }
+            // Nacht nog bezig (slaap eindigde net, midden in de nacht): nog geen slaap/herstel tonen.
+            if edit == nil && WhoopScores.nightInProgress(wake: r.wake, now: now.timeIntervalSince1970, tzOffsetMin: tz, c) { continue }
             var n = Night(date: date, r: r)
             n.manual = edit != nil
             n.phoneMin = Int((awake.reduce(0.0) { $0 + max(0, min($1.upperBound, r.wake) - max($1.lowerBound, r.onset)) } / 60).rounded())

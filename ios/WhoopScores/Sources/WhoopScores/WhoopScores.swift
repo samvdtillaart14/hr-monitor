@@ -456,6 +456,16 @@ public enum WhoopScores {
             naps: ms.naps.map { (onset: eps[$0.lowerBound].t, minutes: $0.count) })
     }
 
+    /// Lopende nacht: de slaap eindigde midden in de nacht (vóór `earliestWakeHour` lokale tijd) en dat is
+    /// nog geen `pendingHours` geleden. Dan slaap je waarschijnlijk nog (of lig je even wakker): nog geen
+    /// slaap- en herstelscore tonen. Blijf je echt op, dan verschijnt de nacht na `pendingHours`.
+    public static func nightInProgress(wake: Double, now: Double, tzOffsetMin: Double, _ cal: Calibration = .standard,
+                                       earliestWakeHour: Double = 5, pendingHours: Double = 4) -> Bool {
+        let h = localHour(wake, tzOffsetMin)
+        let midNight = h >= cal.sleep.nightStartHour || h < earliestWakeHour
+        return midNight && now - wake < pendingHours * 3600
+    }
+
     // MARK: Slaapbehoefte en -prestatie
 
     public struct NeedParts: Sendable, Equatable { public var healthy, strain, debt, naps, total: Double }
@@ -608,7 +618,14 @@ public enum WhoopScores {
             b.rhrMean = m({ $0.rhr }, b.rhrMean); b.respMean = m({ $0.resp }, b.respMean); b.tempMean = m({ $0.skinTemp }, b.tempMean)
             return b
         }
-        func pick(_ v: [Double], _ m: Double, _ s: Double) -> (Double, Double) { v.count >= r.minHistory ? (M.mean(v), M.sd(v)) : (m, s) }
+        // Spreiding: eigen nachten samen met `priorNights` denkbeeldige nachten met de gekalibreerde spreiding.
+        let k = Double(max(0, r.priorNights ?? 0))
+        func pick(_ v: [Double], _ m: Double, _ s: Double) -> (Double, Double) {
+            guard v.count >= r.minHistory else { return (m, s) }
+            let n = Double(v.count), sd = M.sd(v)
+            guard k > 0, sd.isFinite else { return (M.mean(v), sd) }
+            return (M.mean(v), ((n * sd * sd + k * s * s) / (n + k)).squareRoot())
+        }
         let b = r.baseline
         let hv = pick(lh, b.lnHrvMean, b.lnHrvSd), rh = pick(col { $0.rhr }, b.rhrMean, b.rhrSd)
         let rs = pick(col { $0.resp }, b.respMean, b.respSd), tp = pick(col { $0.skinTemp }, b.tempMean, b.tempSd)
