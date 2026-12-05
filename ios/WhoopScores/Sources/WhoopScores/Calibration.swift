@@ -82,6 +82,10 @@ public struct Calibration: Codable, Equatable, Sendable {
         public var shortPhoneMin: Int? = nil
         /// Een los staartje slaap korter dan dit na het wakker worden telt niet mee.
         public var edgeRunMin: Int = 20
+        /// Minimaal deel van de tijd in bed dat wakker telt (onrustigste minuten). Whoop telt gemiddeld ~15 %
+        /// wakker (efficiëntie ~83–85 %); de eigen detectie maar ~5–8 %, waardoor slaap bijna altijd 100 % werd.
+        /// nil/0 = uit.
+        public var minWakeFrac: Double? = nil
         /// Extra wakker-regel op ruwe beweging (× drempel); 0 = uit.
         public var wakeMoveFactor: Double = 0
         /// "lastDeep" = laatste diepe blok (zoals Whoop, standaard), "all" = alle slaapvensters.
@@ -121,6 +125,7 @@ public struct Calibration: Codable, Equatable, Sendable {
         c.recovery.sleepRef = 0.64; c.recovery.sufRef = 0.67; c.recovery.effRef = 0.83; c.recovery.consRef = 0.575
         c.recovery.baseline.lnHrvSd = 0.3; c.recovery.baseline.rhrSd = 4
         c.recovery.priorNights = 10
+        c.sleep.minWakeFrac = 0.15
         c.sleep.needBaseMin = 471; c.sleep.needPerDebtMin = 0.93; c.sleep.needPerStrainMin = 7.35
         return c
     }()

@@ -336,6 +336,17 @@ public enum WhoopScores {
         let c = cal.sleep
         let idx = Array(period), N = idx.count
         var stages: [Stage] = idx.map { !candidate[$0] || (c.wakeMoveFactor > 0 && eps[$0].move > c.wakeMoveFactor * moveThr) ? .wake : .light }
+        // Minimaal wakker-aandeel (zoals Whoop: gemiddeld ~15 % van de tijd in bed wakker). De onrustigste
+        // minuten (beweging + hoge HR, over 3 min gemiddeld) worden wakker tot dat aandeel bereikt is.
+        let minWake = Int((max(0, c.minWakeFrac ?? 0) * Double(N)).rounded()) - stages.filter { $0 == .wake }.count
+        if minWake > 0 {
+            let cand = (0..<N).filter { stages[$0] != .wake }
+            let zm = M.zscores(cand.map { eps[idx[$0]].n > 0 ? eps[idx[$0]].move : .nan })
+            let zh = M.zscores(cand.map { eps[idx[$0]].hr })
+            let score = M.movingAvg(cand.indices.map { zm[$0] + zh[$0] }, 3)
+            let order = cand.indices.sorted { score[$0] != score[$1] ? score[$0] > score[$1] : $0 < $1 }
+            for j in order.prefix(minWake) { stages[cand[j]] = .wake }
+        }
         let sl = (0..<N).filter { stages[$0] != .wake }
         guard !sl.isEmpty else { return stages }
         let zHr = M.zscores(sl.map { eps[idx[$0]].hr })
