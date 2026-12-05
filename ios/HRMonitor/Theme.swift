@@ -36,7 +36,7 @@ enum Theme {
     static let label = Font.system(size: 11, weight: .semibold)
 
     static let zones: [(name: String, color: Color, upTo: Double)] = [
-        ("Rust", hex(0x6B7280), 0.5), ("Zone 1", hex(0x1E6BFF), 0.6), ("Zone 2", hex(0x00FF5A), 0.7),
+        ("Rust", hex(0x22D3EE), 0.5), ("Zone 1", hex(0x1E6BFF), 0.6), ("Zone 2", hex(0x00FF5A), 0.7),
         ("Zone 3", hex(0xFFE600), 0.8), ("Zone 4", hex(0xFF7A00), 0.9), ("Zone 5", hex(0xFF1744), 9)
     ]
     /// Zone 0–5 op basis van de hartslagreserve, met max- en rust-HR uit je profiel (zelfde zones als de belasting).
@@ -160,7 +160,7 @@ struct HeartRing: View {
                     .font(Theme.number(84)).foregroundStyle(Theme.text)
                     .monospacedDigit().contentTransition(.numericText())
                     .animation(Theme.spring, value: bpm)
-                Text(bpm == nil ? "BPM" : "BPM · \(z.name.uppercased())")
+                Text(bpm == nil ? "BPM" : "BPM · \(L(z.name).uppercased())")
                     .font(Theme.label).foregroundStyle(bpm == nil ? Theme.muted : z.color).tracking(2)
             }
         }
