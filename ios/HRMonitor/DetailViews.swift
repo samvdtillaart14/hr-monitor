@@ -516,7 +516,7 @@ struct StrainDetailView: View {
     var body: some View {
         detailScroll("Belasting") {
             if let d {
-                BigRing(value: d.strain / 21, text: String(format: "%.0f", d.strain), label: "Belasting", color: DV.strainC)
+                BigRing(value: d.strain / 21, text: String(format: "%.1f", d.strain), label: "Belasting", color: DV.strainC)
                 Card(index: 1, info: "Tijd in rustige en zware hartslagzones vandaag, naast je eigen normaal.") {
                     cmp("heart", "Hartslagzones 1–3", d.zones13, prev.map(\.zones13))
                     Divider().overlay(Theme.line)
@@ -526,7 +526,7 @@ struct StrainDetailView: View {
                 }
                 Text("Weektrends").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                 TrendCard(title: "Belasting", points: model.days.map { ($0.date, $0.strain) }, domain: 0...24,
-                          color: { _ in DV.strainC }, label: { String(format: "%.0f", $0) })
+                          color: { _ in DV.strainC }, label: { String(format: "%.1f", $0) })
                 zoneStack
                 TrendCard(title: "Hartslagzones 4–5", points: model.days.map { ($0.date, $0.zones45) },
                           color: { _ in Theme.zones[4].color }, label: { DV.hm($0) })

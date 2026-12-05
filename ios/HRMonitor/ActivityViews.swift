@@ -36,7 +36,7 @@ struct ActivitiesCard: View {
                 }
                 ForEach(acts.on(day: day)) { a in
                     NavigationLink { ActivityDetailView(id: a.id) } label: {
-                        ActivityRowView(icon: a.type.icon, value: a.summary.map { String(format: "%.0f", $0.strain) } ?? "–",
+                        ActivityRowView(icon: a.type.icon, value: a.summary.map { String(format: "%.1f", $0.strain) } ?? "–",
                                         name: a.type.name, from: a.start, to: a.end, color: actBlue, auto: a.auto)
                     }
                     .contextMenu {
@@ -305,8 +305,8 @@ struct ActivityDetailView: View {
                     .buttonStyle(.borderedProminent).tint(Theme.hr).controlSize(.large)
                 }
                 HStack(alignment: .top, spacing: 28) {
-                    big(sum.map { String(format: "%.0f", $0.strain) } ?? "–", "Belasting", color: actBlue,
-                        avg: DV.mean(ps.map(\.strain)).map { String(format: "%.0f", $0) }, delta: sum.flatMap { s in DV.mean(ps.map(\.strain)).map { s.strain - $0 } })
+                    big(sum.map { String(format: "%.1f", $0.strain) } ?? "–", "Belasting", color: actBlue,
+                        avg: DV.mean(ps.map(\.strain)).map { String(format: "%.1f", $0) }, delta: sum.flatMap { s in DV.mean(ps.map(\.strain)).map { s.strain - $0 } })
                     let st = prev.compactMap(\.steps).map(Double.init)
                     big(a.steps.map { $0.formatted() } ?? "–", "Stappen", color: Theme.text,
                         avg: DV.mean(st).map { Int($0).formatted() }, delta: a.steps.flatMap { s in DV.mean(st).map { Double(s) - $0 } })

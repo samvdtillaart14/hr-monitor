@@ -207,7 +207,7 @@ struct TodayView: View {
             }
             NavigationLink { StrainDetailView(model: scores) } label: {
                 ScoreRing(label: "Belasting", value: strainNow.map { $0 / 21 },
-                          text: strainNow.map { String(format: "%.0f", $0) } ?? "--", color: Theme.zones[1].color)
+                          text: strainNow.map { String(format: "%.1f", $0) } ?? "--", color: Theme.zones[1].color)
             }
         }
         .buttonStyle(.plain)
