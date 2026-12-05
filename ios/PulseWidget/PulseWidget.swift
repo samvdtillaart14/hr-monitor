@@ -78,7 +78,7 @@ struct PulseWidgetView: View {
                 WidgetRing(label: "Herstel", value: s?.recovery.map { Double($0) / 100 },
                            text: s?.recovery.map { "\($0)%" } ?? "--", color: recColor(s?.recovery))
                 WidgetRing(label: "Belasting", value: s?.strain.map { $0 / 21 },
-                           text: s?.strain.map { String(format: "%.0f", $0) } ?? "--", color: strainC)
+                           text: s?.strain.map { String(format: "%.1f", $0) } ?? "--", color: strainC)
             }
         case .accessoryInline:
             Text(String(format: L("Herstel %@ · bed %@"), s?.recovery.map { "\($0)%" } ?? "--", clock(s?.bedtime)))
