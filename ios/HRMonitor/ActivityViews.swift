@@ -92,8 +92,6 @@ struct SleepEditSheet: View {
                 Section {
                     DatePicker("In slaap", selection: $start, in: range)
                     DatePicker("Wakker", selection: $end, in: start...range.upperBound)
-                } footer: {
-                    Text("Tussendoor wakker = wakker in slaap. Geen meting = slaap.")
                 }
                 if night.manual {
                     Section {
@@ -321,7 +319,6 @@ struct ActivityDetailView: View {
                 if let sum { zones(sum) }
                 if !a.isOngoing { hrr(a) }
                 stats(a, sum, ps)
-                Text(note(a)).font(.caption).foregroundStyle(Theme.muted)
             }
             .padding()
         }
@@ -445,11 +442,6 @@ struct ActivityDetailView: View {
         }
     }
 
-    private func note(_ a: Activity) -> String {
-        var t = "Zones: hartslagreserve. Kcal: schatting. Stappen: iPhone."
-        if a.auto { t += " Automatisch herkend. Tik ⋯ om aan te passen." }
-        return t
-    }
 }
 
 /// Kleine pil met het gemiddelde en een pijl omhoog/omlaag t.o.v. dat gemiddelde.
@@ -491,7 +483,7 @@ struct RouteCard: View {
             } else if live, let f = recorder.lastFix {
                 TimelineView(.periodic(from: .now, by: 10)) { ctx in
                     if ctx.date.timeIntervalSince(f) > 30 {
-                        Text("GPS-signaal kwijt sinds \(DV.clock(f)). De route gaat verder zodra er weer signaal is; het stuk ertussen wordt een rechte lijn.")
+                        Text("Geen GPS sinds \(DV.clock(f))")
                             .font(.subheadline).foregroundStyle(Theme.zones[3].color)
                     }
                 }
