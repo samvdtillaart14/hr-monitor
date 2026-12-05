@@ -182,8 +182,6 @@ struct HealthTab: View {
                         Text("NAAR LEVENSDUUR-DETAILS").font(Theme.label).tracking(2).frame(maxWidth: .infinity).padding()
                             .background(Theme.cardHi, in: RoundedRectangle(cornerRadius: 14))
                     }.disabled(age == nil)
-                    Text("Schatting, geen medische meting.")
-                        .font(.caption).foregroundStyle(Theme.muted)
                 }.padding()
             }
             .background(Theme.bg.ignoresSafeArea())
@@ -290,8 +288,6 @@ struct HealthspanView: View {
                     }.foregroundStyle(Theme.text).padding(.top, 6)
                     ForEach(factors.filter { $0.group == g }) { f in row(f) }
                 }
-                Text("Gemiddelden: opgeslagen dagen (30 d) en weekopnames (6 mnd). Schatting, afgestemd op Whoop.")
-                    .font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
         .background(Theme.bg.ignoresSafeArea())

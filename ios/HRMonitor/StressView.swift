@@ -24,8 +24,6 @@ struct StressDetailView: View {
                     breakdown("Buiten activiteit", "Zonder momenten met beweging of hartslag in zone 1+.", 1, 2)
                     breakdown("Slaap", "Alleen tijdens je slaap.", 2, 3)
                 }
-                Text("Eigen maat: hartslag boven rust (12 bpm = 1 punt) per 5 min. Vs zelfde weekdag vorige week.")
-                    .font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
         .background(Theme.bg.ignoresSafeArea())

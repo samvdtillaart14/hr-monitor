@@ -145,6 +145,7 @@
 "Geen nacht gemeten" = "No night measured";
 "Geen nachtdata voor deze dag." = "No night data for this day.";
 "Geen nachtdata: vannacht is geen slaap gemeten." = "No night data: no sleep was measured last night.";
+"Geen nachtdata" = "No night data";
 "Geen nachtslaap gemeten. Droeg je de band en was de app verbonden?" = "No night sleep measured. Were you wearing the band and was the app connected?";
 "Geen route opgenomen." = "No route recorded.";
 "Geen locatie. Zet aan: Instellingen › Pulse › Locatie." = "No location. Enable: Settings › Pulse › Location.";

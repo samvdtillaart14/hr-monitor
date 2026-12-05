@@ -179,7 +179,6 @@ struct WeekReportView: View {
                     row("Rust-HR", a.rhr, b.rhr, "%.0f bpm", higherIsBetter: false)
                     row("Regelmaat", a.consistency, b.consistency, "%.0f%%", higherIsBetter: true)
                 }
-                Text("Vs 7 dagen eerder. Alleen gemeten nachten.").font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -279,8 +278,6 @@ struct MonthReportView: View {
                     row("Stappen per dag", a.steps, b.steps, "%.0f", up: true)
                     row("Inactief per dag", a.inactiveMin, b.inactiveMin, nil, up: false)
                 }
-                Text("Gemiddelden per nacht of dag, vergeleken met \(MonthReport.name(m1)). Alleen wat Pulse heeft gemeten.")
-                    .font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
         .background(Theme.bg.ignoresSafeArea())
