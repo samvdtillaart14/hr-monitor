@@ -221,4 +221,12 @@ final class RandgevallenTests: XCTestCase {
         let n = NightMetrics(hrv: 31, rhr: 55, resp: 15, sleepPerf: 7, skinTemp: 33.5, sufficiency: 15, efficiency: 90, consistency: 40)
         XCTAssertLessThan(WhoopScores.recovery(n, history: hist, .whoopLike), 30)
     }
+
+    func testMinWakeFracLowersEfficiency() throws {
+        // Slaapprestatie werd bijna altijd 100 %: efficiëntie te hoog. Met minWakeFrac hooguit ~85 %.
+        var c = cal; c.sleep.minWakeFrac = 0.15
+        let r = try XCTUnwrap(WhoopScores.analyzeNight(night, c, tzOffsetMin: 0))
+        XCTAssertLessThanOrEqual(r.efficiency, 85.5)
+        XCTAssertEqual(r.awakeMin + r.asleepMin, r.inBedMin)
+    }
 }

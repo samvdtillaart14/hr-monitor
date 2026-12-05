@@ -91,6 +91,8 @@ enum UserProfile {
         var c = importedCalibration ?? Calibration.whoopLike
         // Basislijn-spreiding niet alleen uit een handvol eigen nachten (anders herstel snel 90+ %).
         if (c.recovery.priorNights ?? 0) == 0 { c.recovery.priorNights = 10 }
+        // Wakker-aandeel zoals Whoop (anders slaapprestatie bijna altijd 100 %).
+        if c.sleep.minWakeFrac == nil { c.sleep.minWakeFrac = 0.15 }
         // Een geïmporteerde kalibratie komt uit je eigen Whoop-export: de basislijn daarin is persoonlijk.
         if importedCalibration != nil { c.recovery.baselinePersonal = true }
         // HRV/rust-HR altijd zoals Whoop (laatste diepe blok), ook als een oudere kalibratie "all" zegt.
