@@ -209,8 +209,6 @@ struct SleepDetailView: View {
                     stress(n)
                 }
                 Collapsible(title: "Weektrends", open: $showTrends) { trends }
-                Text("Eigen berekening. Fases geschat; vergelijking: laatste 7 nachten.")
-                    .font(.caption).foregroundStyle(Theme.muted)
             } else {
                 Text("Nog geen nacht. Laat app 's nachts verbonden.")
                     .foregroundStyle(Theme.muted).padding(.top, 40)
@@ -426,7 +424,6 @@ struct SleepDetailView: View {
                     GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(Theme.line); Capsule().fill(c).frame(width: max(6, g.size.width * Double(m) / Double(tot))) } }.frame(height: 10)
                 }
             }
-            Text("Hartslag/HRV per minuut vs basislijn.").font(.caption).foregroundStyle(Theme.muted)
         }
     }
 
@@ -484,15 +481,12 @@ struct RecoveryDetailView: View {
                     cmp("moon", "Slaapprestatie", n.performance, prev.compactMap(\.performance), "%.0f%%", true)
                     Label("Vandaag vs normaal", systemImage: "arrow.up.arrow.down").font(.caption).foregroundStyle(Theme.muted)
                 }
-                Text("Weektrends").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                 TrendCard(title: "Herstel", points: model.nights.map { ($0.date, $0.recovery.map(Double.init)) }, domain: 0...125,
                           color: { DV.recoveryColor(Int($0)) }, label: { "\(Int($0))%" })
                 TrendCard(title: "Hartslagvariabiliteit", points: model.nights.map { ($0.date, $0.metrics.hrv) }, line: true)
                 TrendCard(title: "Rusthartslag", points: model.nights.map { ($0.date, $0.metrics.rhr) }, line: true)
                 TrendCard(title: "Ademfrequentie", points: model.nights.map { ($0.date, $0.metrics.resp) }, line: true, label: { String(format: "%.0f", $0) })
                 TrendCard(title: "Slaapprestatie", points: model.nights.map { ($0.date, $0.performance) }, line: true, label: { "\(Int($0))%" })
-                Text("HRV, rust-HR, adem, slaap vs eigen basislijn (Whoop-kalibratie of eigen nachten, vanaf 4).")
-                    .font(.caption).foregroundStyle(Theme.muted)
             } else {
                 Text("Nog geen nacht gemeten.").foregroundStyle(Theme.muted).padding(.top, 40)
             }
@@ -524,7 +518,6 @@ struct StrainDetailView: View {
                     Text("Niet gemeten: stappen, kracht.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
-                Text("Weektrends").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                 TrendCard(title: "Belasting", points: model.days.map { ($0.date, $0.strain) }, domain: 0...24,
                           color: { _ in DV.strainC }, label: { String(format: "%.1f", $0) })
                 zoneStack
@@ -532,8 +525,6 @@ struct StrainDetailView: View {
                           color: { _ in Theme.zones[4].color }, label: { DV.hm($0) })
                 TrendCard(title: "Energie (geschat, kcal)", points: model.days.map { ($0.date, $0.kcal) },
                           color: { _ in Theme.zones[3].color }, label: { "\(Int($0))" })
-                Text("Zones: hartslagreserve. Energie: Mifflin + Keytel, schatting.")
-                    .font(.caption).foregroundStyle(Theme.muted)
             }
         }
     }

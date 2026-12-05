@@ -145,6 +145,7 @@
 "Geen nacht gemeten" = "No night measured";
 "Geen nachtdata voor deze dag." = "No night data for this day.";
 "Geen nachtdata: vannacht is geen slaap gemeten." = "No night data: no sleep was measured last night.";
+"Geen nachtdata" = "No night data";
 "Geen nachtslaap gemeten. Droeg je de band en was de app verbonden?" = "No night sleep measured. Were you wearing the band and was the app connected?";
 "Geen route opgenomen." = "No route recorded.";
 "Geen locatie. Zet aan: Instellingen › Pulse › Locatie." = "No location. Enable: Settings › Pulse › Location.";
@@ -495,7 +496,7 @@
 "Voor het rustverbruik en de calorieën. Leeg = 75 kg / 180 cm." = "For resting energy use and calories. Empty = 75 kg / 180 cm.";
 "Vorige maand vergeleken met de maand daarvoor" = "Last month compared with the month before";
 "Vrouw" = "Female";
-"Vul je geboortedatum in om je biologische leeftijd te schatten." = "Enter your date of birth to estimate your biological age.";
+"Vul je geboortedatum in." = "Enter your date of birth.";
 "WAKKER" = "AWAKE";
 "WEKKER" = "ALARM";
 "Afgelopen nacht vs normaal; groen = gunstig." = "Last night vs normal; green = good.";
@@ -547,7 +548,7 @@
 "ademhaling +%.1f/min" = "breathing +%.1f/min";
 "afwijking verschijnt na 4 nachten" = "deviation appears after 4 nights";
 "alles binnen je normaal" = "everything within your normal";
-"automatisch herkend · houd ingedrukt om te wijzigen" = "detected automatically · press and hold to edit";
+"automatisch herkend" = "detected automatically";
 "band-tik" = "band tap";
 "basislijn volgt" = "baseline follows";
 "belasting %.1f" = "strain %.1f";

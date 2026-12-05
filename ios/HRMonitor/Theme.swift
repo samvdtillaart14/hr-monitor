@@ -55,6 +55,7 @@ struct Card<Content: View>: View {
     var info: String? = nil
     var content: Content
     @State private var shown = false
+    @State private var showInfo = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(title: String? = nil, index: Int = 0, info: String? = nil, @ViewBuilder content: () -> Content) {
@@ -65,9 +66,19 @@ struct Card<Content: View>: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let title { Text(L(title).uppercased()).font(Theme.label).foregroundStyle(Theme.muted).tracking(2) }
+            if let title {
+                HStack {
+                    Text(L(title).uppercased()).font(Theme.label).foregroundStyle(Theme.muted).tracking(2)
+                    Spacer()
+                    if info != nil {
+                        Button { withAnimation { showInfo.toggle() } } label: {
+                            Image(systemName: showInfo ? "info.circle.fill" : "info.circle").foregroundStyle(Theme.muted)
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }
             content
-            if let info {
+            if let info, showInfo || title == nil {
                 Text(info).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -148,8 +148,6 @@ struct ImprovementsView: View {
                     Card { Text("Niets dringends: je zit op alle punten goed.").font(.subheadline) }
                 }
                 ForEach(Array(tips.enumerated()), id: \.element.id) { k, t in tipCard(k, t) }
-                Text("Op winst (schaal Levensduur), herstel, slaapschuld. Vuistregels, geen advies. 'Algemeen' wordt persoonlijk met data.")
-                    .font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
         .background(Theme.bg.ignoresSafeArea())

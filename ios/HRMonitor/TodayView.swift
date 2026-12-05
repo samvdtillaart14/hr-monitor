@@ -47,7 +47,7 @@ struct TodayView: View {
                     header
                     rings.padding(.vertical, 8)
                     if night == nil {
-                        Text(isToday ? "Geen nachtdata: vannacht is geen slaap gemeten." : "Geen nachtdata voor deze dag.")
+                        Text("Geen nachtdata")
                             .font(.footnote).foregroundStyle(Theme.muted)
                     }
                     stepsCard
@@ -73,8 +73,6 @@ struct TodayView: View {
                     if showStressChart { stressChart }
                     weekChart
                     metrics
-                    Text("Eigen berekening, geen Whoop-score. Beter met meer dagen.")
-                        .font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
                 }
                 .padding()
             }

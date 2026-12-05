@@ -79,8 +79,6 @@ struct SleepPlannerView: View {
                 needCard(p)
                 alarmCard(p, next: next)
                 bandCard
-                Text("Eigen berekening, geen Whoop-waarde.")
-                    .font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
             }
             .padding()
         }
@@ -228,8 +226,6 @@ struct SleepPlannerView: View {
 
     private var bandCard: some View {
         Card(title: "Band", index: 4) {
-            Text("Wekker trilt op band. Geen Whoop-wekker erbij.")
-                .font(.caption).foregroundStyle(Theme.muted)
             if let s = alarm.bandStatus { Text(s).font(.footnote).foregroundStyle(Theme.accent) }
             if devMode {
                 Button {
@@ -363,8 +359,6 @@ struct AlarmScheduleView: View {
                     timeRow("Gebruikelijke bedtijd", get: { alarm.usualBed }, set: { alarm.usualBed = $0 })
                     timeRow("Gebruikelijk opstaan", get: { alarm.usualWake }, set: { alarm.usualWake = $0 })
                     timeRow("Werk begint (ma–vr)", get: { alarm.workStart }, set: { alarm.workStart = $0 })
-                    Text("Ritme = grijze stippellijn, tot 3 nachten. Werktijd: alleen waarschuwing bij krappe wektijd.")
-                        .font(.caption).foregroundStyle(Theme.muted)
                 }
             }
             .padding()
