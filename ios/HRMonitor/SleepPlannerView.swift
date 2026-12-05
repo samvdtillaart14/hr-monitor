@@ -79,7 +79,7 @@ struct SleepPlannerView: View {
                 needCard(p)
                 alarmCard(p, next: next)
                 bandCard
-                Text("Slaapbehoefte en herstel zijn eigen berekeningen op basis van je banddata, geen officiële Whoop-waarden.")
+                Text("Eigen berekening, geen Whoop-waarde.")
                     .font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
             }
             .padding()
@@ -220,7 +220,7 @@ struct SleepPlannerView: View {
             }
             .buttonStyle(.plain).padding(.top, 4)
             if next.rule.mode != .exact {
-                Text("Slim wekken werkt alleen als de app 's nachts met de band verbonden blijft. Anders trilt de band op de ingestelde tijd.")
+                Text("Slim wekken: app 's nachts verbonden. Anders trilt band op ingestelde tijd.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
         }
@@ -228,7 +228,7 @@ struct SleepPlannerView: View {
 
     private var bandCard: some View {
         Card(title: "Band", index: 4) {
-            Text("De wekker trilt op je band (geen iPhone-wekker). Zet geen wekker in de Whoop-app, die overschrijft deze.")
+            Text("Wekker trilt op band. Geen Whoop-wekker erbij.")
                 .font(.caption).foregroundStyle(Theme.muted)
             if let s = alarm.bandStatus { Text(s).font(.footnote).foregroundStyle(Theme.accent) }
             if devMode {
@@ -259,7 +259,7 @@ struct SleepPlannerView: View {
                     .textSelection(.enabled)
                 }
             }
-            Text("Uitzetten: tik twee keer op de band als hij trilt. Zet je de wekker hier uit, dan zet de app hem op de band buiten werking.")
+            Text("Uit: 2× tikken op trillende band. Hier uitzetten = band uit.")
                 .font(.caption2).foregroundStyle(Theme.muted)
         }
     }
@@ -363,7 +363,7 @@ struct AlarmScheduleView: View {
                     timeRow("Gebruikelijke bedtijd", get: { alarm.usualBed }, set: { alarm.usualBed = $0 })
                     timeRow("Gebruikelijk opstaan", get: { alarm.usualWake }, set: { alarm.usualWake = $0 })
                     timeRow("Werk begint (ma–vr)", get: { alarm.workStart }, set: { alarm.workStart = $0 })
-                    Text("Het ritme is de grijze stippellijn in de planner, tot er genoeg nachten gemeten zijn (vanaf 3 nachten rekent de app het zelf uit). De werktijd gebruikt de planner alleen om te waarschuwen als je wektijd krap is.")
+                    Text("Ritme = grijze stippellijn, tot 3 nachten. Werktijd: alleen waarschuwing bij krappe wektijd.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
             }

@@ -73,7 +73,7 @@ struct TodayView: View {
                     if showStressChart { stressChart }
                     weekChart
                     metrics
-                    Text("Eigen berekeningen op basis van je banddata; geen officiële Whoop-scores. Scores worden beter naarmate er meer dagen (en nachten) zijn gemeten.")
+                    Text("Eigen berekening, geen Whoop-score. Beter met meer dagen.")
                         .font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
                 }
                 .padding()
@@ -324,7 +324,7 @@ struct TodayView: View {
                 }
             }
             if stepsFromPhone {
-                Text("Geteld door je iPhone; de band levert ze na de volgende synchronisatie.").font(.caption).foregroundStyle(Theme.muted)
+                Text("Door iPhone; band volgt na sync.").font(.caption).foregroundStyle(Theme.muted)
             }
         }
     }

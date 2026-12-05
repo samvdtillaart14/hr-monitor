@@ -79,9 +79,9 @@ struct MorningSummary: Equatable {
         } else {
             switch rec {
             case let r? where r >= 67: advice = "Je lichaam kan vandaag een zware training aan."
-            case let r? where r >= 34: advice = "Rustig tot gemiddeld bewegen gaat prima; zware training kan beter morgen."
+            case let r? where r >= 34: advice = "Rustig tot matig prima; zwaar morgen."
             case .some: advice = "Neem het vandaag rustig aan en ga op tijd naar bed."
-            case nil: advice = "Draag de band elke nacht; na een paar nachten krijg je een herstelscore."
+            case nil: advice = "Draag de band 's nachts voor herstel."
             }
         }
         return MorningSummary(headline: headline, sentence: sentence, recovery: rec, cards: cards, advice: advice)

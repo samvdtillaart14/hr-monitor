@@ -290,7 +290,7 @@ struct DeviceSheet: View {
                         }
                     }
                 } footer: {
-                    Text("Zet in de Whoop-app Heart Rate Broadcast aan. Sluit de Whoop-app als de band niet verschijnt; hij verbindt vaak maar met één apparaat tegelijk.")
+                    Text("Whoop-app: Heart Rate Broadcast aan, app sluiten.")
                 }
             }
             .overlay { if ble.found.isEmpty { ProgressView("Zoeken…") } }

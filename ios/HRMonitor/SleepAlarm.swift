@@ -233,7 +233,7 @@ final class SleepAlarm: ObservableObject {
         if ble.state == .connected, sendSet(Date().addingTimeInterval(5), variant: variant) == nil {
             bandStatus = "Doel gehaald: band gevraagd nu te trillen (\(Self.clock(Date(), seconds: true)))."
         } else {
-            bandStatus = "Doel gehaald, maar de band is niet verbonden; de wekker gaat op de ingestelde tijd."
+            bandStatus = "Doel gehaald, band niet verbonden. Wekker op ingestelde tijd."
         }
     }
 

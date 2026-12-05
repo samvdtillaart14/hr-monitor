@@ -150,26 +150,26 @@ public enum Improvements {
         if let p = plan {
             let cons = mean(n.compactMap(\.consistency))
             if (cons ?? 100) < 80 || p.bedSdMin > 45 {
-                var why = "De afgelopen \(n.count) nachten viel je gemiddeld om \(hhmm(p.bedMean)) in slaap, maar tussen \(hhmm(p.bedEarliest)) en \(hhmm(p.bedLatest))."
-                if let cons { why += " Je slaapregelmaat is \(Int(cons.rounded()))%; boven 80% is goed." }
+                var why = "Inslapen gem. \(hhmm(p.bedMean)), spreiding \(hhmm(p.bedEarliest))–\(hhmm(p.bedLatest))."
+                if let cons { why += " Regelmaat \(Int(cons.rounded()))%; >80% goed." }
                 var steps = [
-                    "Zet vandaag een dagelijkse herinnering om \(hhmm(p.target - 45)): telefoon aan de lader, buiten bereik van je bed.",
-                    "Sta elke dag op rond \(hhmm(p.wakeMean)), ook in het weekend (hooguit 30 min later).",
+                    "Herinnering \(hhmm(p.target - 45)): telefoon aan de lader.",
+                    "Opstaan rond \(hhmm(p.wakeMean)), ook weekend (max. +30 min).",
                 ]
-                steps.append(p.moreLater ? "Lukt het 5 van de 7 avonden? Schuif volgende week een kwartier eerder."
-                                         : "Lukt het 5 van de 7 avonden? Houd deze tijd dan vast; dat is je nieuwe ritme.")
+                steps.append(p.moreLater ? "5 van 7 gelukt? Volgende week 15 min eerder."
+                                         : "5 van 7 gelukt? Houd deze tijd.")
                 out.append(Improvement(id: "sleep.regular", area: .sleep,
-                                       title: "Ga deze week elke avond uiterlijk om \(hhmm(p.target)) naar bed",
+                                       title: "Bed uiterlijk \(hhmm(p.target))",
                                        why: why, steps: steps,
                                        impact: y(.consistency) + (p.bedSdMin > 60 ? 0.4 : 0.2), generic: false))
             }
         } else {
             out.append(Improvement(id: "sleep.regular", area: .sleep,
-                                   title: "Kies één bedtijd voor deze week en houd die 5 avonden aan",
-                                   why: "Nog te weinig nachten gemeten (\(n.count) van \(minNights)) voor een persoonlijk doel. Vaste tijden zijn de snelste winst voor slaap en herstel.",
-                                   steps: ["Draag de band 3 nachten achter elkaar; daarna rekent de app een doeltijd voor je uit.",
-                                           "Kies nu een tijd, bijvoorbeeld 23:30, en zet 45 minuten eerder een herinnering: telefoon weg.",
-                                           "Sta elke dag op dezelfde tijd op, ook in het weekend."],
+                                   title: "Kies één bedtijd, 5 avonden",
+                                   why: "Te weinig nachten (\(n.count)/\(minNights)). Vaste tijden = snelste winst.",
+                                   steps: ["Band 3 nachten dragen; dan komt een doeltijd.",
+                                           "Kies een tijd (bv. 23:30); herinnering 45 min eerder.",
+                                           "Zelfde opstaantijd, ook weekend."],
                                    impact: 0.6, generic: true))
         }
 
@@ -183,14 +183,14 @@ public enum Improvements {
                 // Eerdere van "doelbedtijd" en "gemiddelde − extra" (op de bedschaal vergelijken i.v.m. middernacht).
                 let s = { (m: Int) in (m - 720 + 1440) % 1440 }
                 let bed = hhmm(min(s(p.target), s(p.bedMean) - Int(extra)) + 720)
-                var why = "Je sliep gemiddeld \(dur(p.asleepMean)) per nacht, terwijl je \(dur(p.needMean)) nodig had."
+                var why = "Slaap gem. \(dur(p.asleepMean)), nodig \(dur(p.needMean))."
                 if lastDebt >= 30 { why += " Je slaaptekort is nu \(dur(lastDebt))." }
                 out.append(Improvement(id: "sleep.hours", area: .sleep,
-                                       title: "Slaap deze week \(Int(extra)) minuten langer per nacht",
+                                       title: "\(Int(extra)) min langer slapen",
                                        why: why,
                                        steps: ["Zet je wekker niet later, maar lig om \(bed) in bed.",
                                                "Geen cafeïne (koffie, cola, energiedrank) meer na 14:00.",
-                                               "Te kort geslapen? Een dutje van hooguit 20–30 minuten vóór 15:00, niet uitslapen."],
+                                               "Dutje max. 20–30 min, vóór 15:00."],
                                        impact: y(.sleepHours) + min(0.5, lastDebt / 120), generic: false))
             }
         }
@@ -199,11 +199,11 @@ public enum Improvements {
         if n.count >= minNights, let eff = mean(n.map(\.efficiency)), eff < 85 {
             let awake = mean(n.map(\.awakeMin)) ?? 0
             out.append(Improvement(id: "sleep.efficiency", area: .sleep,
-                                   title: "Lig korter wakker in bed (nu gemiddeld \(dur(awake)) per nacht)",
-                                   why: "Je slaapefficiëntie is \(Int(eff.rounded()))%; boven 85–90% is goed.",
-                                   steps: ["Lig je langer dan ongeveer 20 minuten wakker: sta op, lees iets bij gedimd licht en ga terug als je slaperig bent.",
+                                   title: "Korter wakker liggen (nu \(dur(awake))/nacht)",
+                                   why: "Efficiëntie \(Int(eff.rounded()))%; >85–90% goed.",
+                                   steps: ["Na 20 min wakker: opstaan, dim licht lezen.",
                                            "Zet de slaapkamer koel (16–19 °C) en helemaal donker.",
-                                           "Ga pas naar bed als je slaperig bent, rond \(bedText); niet een uur eerder om 'in te halen'."],
+                                           "Naar bed als slaperig, rond \(bedText)."],
                                    impact: min(1.0, (85 - eff) / 10 + 0.2), generic: false))
         }
 
@@ -212,12 +212,12 @@ public enum Improvements {
             let high = n.compactMap(\.rhr).filter { $0 >= base + 5 }
             if !high.isEmpty, let avgHigh = mean(high) {
                 out.append(Improvement(id: "recovery.rhr", area: .recovery,
-                                       title: "Drink deze week geen alcohol van zondag tot en met donderdag",
-                                       why: "Op \(high.count) van de laatste \(n.count) nachten lag je rust-HR rond \(Int(avgHigh.rounded())) bpm, \(Int((avgHigh - base).rounded())) boven je normaal (\(Int(base.rounded())) bpm). Alcohol, laat eten en late training zijn de bekendste oorzaken; de app kan niet zien welke het bij jou was.",
-                                       steps: ["Drink je toch: hooguit 2 glazen en het laatste glas 3 uur voor bedtijd.",
+                                       title: "Geen alcohol zo–do",
+                                       why: "Rust-HR hoog op \(high.count)/\(n.count) nachten: ~\(Int(avgHigh.rounded())) bpm, +\(Int((avgHigh - base).rounded())) (normaal \(Int(base.rounded()))). Oorzaak: alcohol, laat eten, late training?",
+                                       steps: ["Toch drinken: max. 2, laatste 3 u voor bed.",
                                                "Laatste maaltijd uiterlijk 3 uur voor \(bedText).",
-                                               "Zware training (zone 4–5) niet later dan 3 uur voor het slapen.",
-                                               "Kijk vrijdag in Gezondheidsmonitor of je rust-HR terug is op ~\(Int(base.rounded())) bpm."],
+                                               "Zware training ≥3 u voor slapen.",
+                                               "Vrijdag: rust-HR terug op ~\(Int(base.rounded())) bpm?"],
                                        impact: min(1.2, 0.3 * Double(high.count)), generic: false))
             }
         }
@@ -227,11 +227,11 @@ public enum Improvements {
             let recent = i.days.suffix(3).map(\.strain)
             if let s = mean(recent), s >= 12 {
                 out.append(Improvement(id: "recovery.rest", area: .recovery,
-                                       title: "Houd vandaag een rustige dag: belasting onder 10",
-                                       why: "Je herstel is \(r)% en je belasting was de laatste dagen gemiddeld \(String(format: "%.1f", s)).",
-                                       steps: ["Alleen wandelen of mobiliteit; geen zone 4–5 (boven \(hrAt(0.8, i)) bpm).",
+                                       title: "Rustdag: belasting <10",
+                                       why: "Herstel \(r)%, belasting gem. \(String(format: "%.1f", s)).",
+                                       steps: ["Wandelen/mobiliteit; geen zone 4–5 (>\(hrAt(0.8, i)) bpm).",
                                                "Lig vanavond om \(bedText) in bed.",
-                                               "Morgen weer groen of geel herstel? Dan kun je weer vol trainen."],
+                                               "Morgen groen/geel? Dan weer vol trainen."],
                                        impact: 0.8, generic: false))
             }
         }
@@ -247,31 +247,31 @@ public enum Improvements {
                 let minutes = max(20, round5(deficit / Double(sessions)))
                 let days = ["za", "di en za", "di, do en za", "ma, wo, vr en zo"][sessions - 1]
                 out.append(Improvement(id: "move.zone2", area: .movement,
-                                       title: "Voeg \(sessions)× \(minutes) minuten rustig cardio in zone 2 toe",
-                                       why: "Je zat gemiddeld \(dur(z13)) per week in zone 1–3; het advies is minstens 2 u 30 min.",
-                                       steps: ["Zone 2 is voor jou \(z2lo)–\(z2hi) bpm: je kunt nog in hele zinnen praten.",
-                                               "Zet ze nu vast in je agenda, bijvoorbeeld \(days).",
-                                               "Fietsen of stevig wandelen naar werk of boodschappen telt mee zodra je boven \(z1lo) bpm komt."],
+                                       title: "\(sessions)× \(minutes) min cardio zone 2",
+                                       why: "Zone 1–3: \(dur(z13))/week; doel ≥2 u 30.",
+                                       steps: ["Zone 2: \(z2lo)–\(z2hi) bpm (praten kan nog).",
+                                               "Plan vast, bv. \(days).",
+                                               "Fietsen/wandelen telt mee boven \(z1lo) bpm."],
                                        impact: y(.zones13), generic: false))
             }
             let z45 = full.map(\.zones45).reduce(0, +) * 7 / Double(full.count)
             if z45 < 25 {
-                var why = "Je zat gemiddeld \(dur(z45)) per week in zone 4–5; rond 25 minuten of meer is goed voor je VO₂max"
+                var why = "Zone 4–5: \(dur(z45))/week; ≥25 min goed voor VO₂max"
                 why += i.vo2max.map { " (nu geschat \(Int($0.rounded())))." } ?? "."
                 out.append(Improvement(id: "move.intervals", area: .movement,
-                                       title: "Doe 1× per week 4 × 4 minuten interval boven \(z4lo) bpm",
+                                       title: "1×/week 4 × 4 min boven \(z4lo) bpm",
                                        why: why,
-                                       steps: ["10 minuten inlopen, dan 4 × 4 minuten hard (\(z4lo)–\(z5lo) bpm) met 3 minuten rustig ertussen.",
+                                       steps: ["10 min inlopen, 4 × 4 min hard (\(z4lo)–\(z5lo) bpm), 3 min rust.",
                                                "Kies een dag na een goede nacht (groen of geel herstel).",
                                                "Gaat het 3 weken goed? Maak er 2× per week van."],
                                        impact: y(.zones45) + 0.5 * y(.vo2max) + 0.3 * y(.rhr), generic: false))
             }
         } else {
             out.append(Improvement(id: "move.zone2", area: .movement,
-                                   title: "Wandel of fiets deze week 3× 30 minuten in zone 2",
-                                   why: "Nog te weinig volledig gemeten dagen (\(full.count) van \(minDays), minstens 16 uur band om) voor een persoonlijk doel.",
-                                   steps: ["Zone 2 is voor jou \(z2lo)–\(z2hi) bpm: je kunt nog in hele zinnen praten.",
-                                           "Draag de band ook overdag 3 dagen volledig; dan rekent de app je weekminuten uit.",
+                                   title: "3× 30 min wandelen/fietsen, zone 2",
+                                   why: "Te weinig volle dagen (\(full.count)/\(minDays), ≥16 u band).",
+                                   steps: ["Zone 2: \(z2lo)–\(z2hi) bpm (praten kan nog).",
+                                           "Band 3 dagen overdag dragen.",
                                            "Zet de drie momenten nu vast in je agenda."],
                                    impact: 0.5, generic: true))
         }
@@ -281,19 +281,19 @@ public enum Improvements {
             if s < 90 {
                 let src = i.strengthFromActivities ? "Volgens je gelogde activiteiten deed je" : "Je hebt ingevuld dat je"
                 out.append(Improvement(id: "move.strength", area: .movement,
-                                       title: s < 20 ? "Begin met 2× per week 20 minuten krachttraining" : "Voeg 1 krachtsessie van 30 minuten per week toe",
-                                       why: "\(src) \(dur(s)) krachttraining per week; rond 1 u 30 min is het doel.",
-                                       steps: ["Basisrondje, 3 keer: 10 squats, 8 push-ups (eventueel op je knieën), 10 lunges per been en 30 seconden plank.",
-                                               "Koppel het aan een vast moment, bijvoorbeeld maandag en donderdag direct na het opstaan.",
-                                               "Log het in de app als activiteit 'Krachttraining', dan telt het automatisch mee."],
+                                       title: s < 20 ? "2× 20 min krachttraining/week" : "Voeg 1 krachtsessie van 30 minuten per week toe",
+                                       why: "\(src) \(dur(s))/week; doel ~1 u 30.",
+                                       steps: ["3×: 10 squats, 8 push-ups, 10 lunges/been, 30 s plank.",
+                                               "Vaste momenten, bv. ma + do na opstaan.",
+                                               "Log als activiteit 'Krachttraining'."],
                                        impact: y(.strength), generic: false))
             }
         } else {
             out.append(Improvement(id: "move.strength", area: .movement,
-                                   title: "Begin met 2× per week 20 minuten krachttraining",
-                                   why: "De app weet nog niet hoeveel krachttraining je doet. Log het als activiteit 'Krachttraining' of vul het in bij je profiel.",
-                                   steps: ["Basisrondje, 3 keer: 10 squats, 8 push-ups (eventueel op je knieën), 10 lunges per been en 30 seconden plank.",
-                                           "Koppel het aan een vast moment, bijvoorbeeld maandag en donderdag direct na het opstaan.",
+                                   title: "2× 20 min krachttraining/week",
+                                   why: "Onbekend. Log 'Krachttraining' of vul profiel in.",
+                                   steps: ["3×: 10 squats, 8 push-ups, 10 lunges/been, 30 s plank.",
+                                           "Vaste momenten, bv. ma + do na opstaan.",
                                            "Log elke sessie in de app als activiteit 'Krachttraining'."],
                                    impact: 0.4, generic: true))
         }
@@ -304,17 +304,17 @@ public enum Improvements {
                 let extra = min(4000, max(1000, Int(((8000 - st) / 500).rounded(.up)) * 500))
                 let src = i.stepsMeasured ? "Je iPhone telde de afgelopen dagen gemiddeld" : "Je hebt ingevuld dat je gemiddeld"
                 out.append(Improvement(id: "move.steps", area: .movement,
-                                       title: "Loop elke dag \(thousands(extra)) stappen extra (ongeveer \(extra / 100) minuten)",
-                                       why: "\(src) \(thousands(Int(st.rounded()))) stappen per dag zet; rond 8.000 is het doel.",
-                                       steps: ["Wandel 10 minuten direct na de lunch en 10 minuten na het avondeten.",
+                                       title: "+\(thousands(extra)) stappen/dag (~\(extra / 100) min)",
+                                       why: "\(src) \(thousands(Int(st.rounded()))) stappen/dag; doel ~8.000.",
+                                       steps: ["10 min wandelen na lunch en avondeten.",
                                                "Neem de trap en loop rond tijdens telefoongesprekken.",
-                                               "Haal je het 5 van de 7 dagen? Doe er volgende week 1.000 bij."],
+                                               "5 van 7 gelukt? Volgende week +1.000."],
                                        impact: y(.steps), generic: false))
             }
         } else {
             out.append(Improvement(id: "move.steps", area: .movement,
-                                   title: "Wandel elke dag 10 minuten na de lunch en na het avondeten",
-                                   why: "De app kan je stappen nog niet lezen. Geef toegang tot Beweging en fitness in de iOS-instellingen of vul je gemiddelde in bij je profiel.",
+                                   title: "10 min wandelen na lunch en avondeten",
+                                   why: "Geen stappen. Geef toegang (Beweging en fitness) of vul profiel in.",
                                    steps: ["Zet een herinnering direct na lunch en avondeten.",
                                            "Neem de trap en loop rond tijdens telefoongesprekken."],
                                    impact: 0.3, generic: true))

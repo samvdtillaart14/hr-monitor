@@ -50,7 +50,7 @@ struct SettingsView: View {
                     }
                 }
             } header: { Text("Synchronisatie") } footer: {
-                Text(selfSync ? "De app haalt elke 15 minuten zelf de historie op. Draait de Whoop-app mee, dan laat de app het bevestigen aan Whoop over. Is de Whoop-app dicht, dan bevestigt de app zelf en krijgt Whoop die data niet meer." : "Uit: de app leest alleen mee met de Whoop-app; Whoop houdt alle data. Zet aan om zonder Whoop-app te synchroniseren.")
+                Text(selfSync ? "Haalt elke 15 min historie op. Whoop-app aan: laat bevestigen aan Whoop. Dicht: app bevestigt, Whoop mist die data." : "Uit: alleen meelezen; Whoop houdt data. Aan: zonder Whoop-app.")
             }
             Section {
                 Toggle("Ochtendmelding", isOn: $morning).tint(Theme.accent)
@@ -95,7 +95,7 @@ struct SettingsView: View {
             Section {
                 Toggle("GPS automatisch aan", isOn: $acts.autoGps).tint(Theme.accent)
             } header: { Text("Activiteiten") } footer: {
-                Text("Zet de GPS vanzelf aan bij verhoogde hartslag of als je iPhone hardlopen/fietsen ziet. Kies bij locatie \"Altijd\".")
+                Text("GPS automatisch bij hoge hartslag of hardlopen/fietsen. Locatie: \"Altijd\".")
             }
             Section {
                 Toggle("Zuurstof (SpO2)", isOn: $showSpo2).tint(Theme.accent)
@@ -106,7 +106,7 @@ struct SettingsView: View {
                 Toggle("Lichaamssignalen (ziekte)", isOn: $showSignals).tint(Theme.accent)
                 Toggle("Inactiviteit", isOn: $showInactivity).tint(Theme.accent)
             } header: { Text("Band-functies op Gezondheid") } footer: {
-                Text("SpO2 is een voorlopige uitlezing van de band (nog niet bevestigd). Huidtemperatuur toont de afwijking van je eigen normaal.")
+                Text("SpO2 voorlopig. Huidtemp = afwijking van normaal.")
             }
             Section {
                 Toggle("Activiteiten automatisch herkennen", isOn: Binding(get: { !autoDetectOff }, set: { autoDetectOff = !$0 })).tint(Theme.accent)
@@ -116,7 +116,7 @@ struct SettingsView: View {
                 Toggle("Melding als de band niet goed zit", isOn: Binding(get: { !fitOff }, set: { fitOff = !$0 })).tint(Theme.accent)
                 Toggle("Band trilt 3× bij 5% batterij", isOn: Binding(get: { !battery5Off }, set: { battery5Off = !$0 })).tint(Theme.accent)
             } header: { Text("Activiteiten") } footer: {
-                Text("Twee keer dubbeltikken op de band binnen 15 s (behalve in de minuut dat je wekker afgaat) start een activiteit van dezelfde soort als de vorige; één dubbeltik stopt hem De band trilt 1× als de eerste tik geteld is, 2× bij starten en 3× bij stoppen.")
+                Text("2× dubbeltik: start activiteit (zelfde soort). 1× dubbeltik: stop. Band trilt 1× bij eerste tik, 2× start, 3× stop.")
             }
             Section {
                 Toggle("Altijd alles opnemen", isOn: Binding(get: { !alwaysOff }, set: { on in
@@ -124,7 +124,7 @@ struct SettingsView: View {
                     if !on { rec.stop(); raw.stop() }
                 })).tint(Theme.accent)
             } footer: {
-                Text("Hartslag en alle banddata gaan de hele dag naar Opnames, per dag in een eigen map. Kost ca. 10–50 MB per dag.")
+                Text("Alle banddata per dag naar Opnames. ~10–50 MB/dag.")
             }
             Section {
                 Toggle("Ontwikkelaarsopties", isOn: $devMode).tint(Theme.accent)
@@ -134,8 +134,8 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text(devMode
-                     ? "De Verkenner, de opnames en de opnameknop op Live zijn zichtbaar. Lopende opnames gaan door als je dit uitzet."
-                     : "Zet aan om de Verkenner, ruwe opnames en de opnameknop te tonen. Alleen nodig voor het ontcijferen van de banddata.")
+                     ? "Verkenner en opnames zichtbaar. Lopende opnames gaan door."
+                     : "Toont Verkenner en ruwe opnames. Alleen voor ontcijferen.")
             }
             BackupSection()
             if !devMode && alwaysOff && (rec.isRecording || raw.isRecording) {
