@@ -313,7 +313,7 @@ final class ActivityStore: ObservableObject {
             if sum.measuredSec >= 300 && sum.avgHr < UserProfile.current.restingHr + 15 {
                 delete(a.id)
                 InsightNotifications.post("band-tik", L("Activiteit weggegooid"),
-                                          L("Na de dubbeltik op je band zag Pulse geen inspanning (hartslag in rust)."))
+                                          L("Na dubbeltik geen inspanning (rust-HR)."))
             } else if sum.measuredSec >= 300 || now.timeIntervalSince(a.start) > 3600 {
                 set(a.id) { $0.tapChecked = true }
             }

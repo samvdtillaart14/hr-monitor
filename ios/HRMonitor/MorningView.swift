@@ -42,7 +42,7 @@ struct MorningView: View {
                     content(Self.summary(night, scores: scores))
                 } else {
                     Text("Geen nacht gemeten").font(.system(size: 34, weight: .heavy))
-                    Text("Droeg je de band en was de app verbonden? Open Vandaag zodra de band gesynchroniseerd is.")
+                    Text("Band om en app verbonden? Open Vandaag na sync.")
                         .foregroundStyle(Theme.muted)
                 }
                 Button { dismiss() } label: {
@@ -111,7 +111,7 @@ struct BackupSection: View {
             Button { picking = true } label: { Label("Back-up terugzetten", systemImage: "externaldrive.badge.timemachine") }
                 .disabled(busy)
         } header: { Text("Back-up") } footer: {
-            Text("Bewaart al je metingen, nachten, activiteiten en instellingen in zip-bestanden (max. 25 MB per stuk). Zet ze in Bestanden of iCloud. Na opnieuw installeren: kies hier alle zip-bestanden tegelijk en open de app daarna opnieuw.")
+            Text("Zip-bestanden (max. 25 MB). Bewaar in Bestanden/iCloud. Na herinstallatie: kies alle zips, open app opnieuw.")
         }
         .sheet(item: $share) { ShareSheet(items: $0.urls) }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.zip], allowsMultipleSelection: true) { result in

@@ -11,7 +11,7 @@ struct SleepHabitsCard: View {
         Card(title: "Slaapgewoontes", index: 2) {
             item("Slaapschuld (7 nachten)", value: n.weekDebtMin, typical: avg(prev.map(\.weekDebtMin)),
                  text: dur, lowerIsBetter: true,
-                 uitleg: "Hoeveel slaap je deze week tekortkwam ten opzichte van wat je lichaam nodig had.")
+                 uitleg: "Tekort deze week vs behoefte.")
             Divider().overlay(Theme.line)
             item("Regelmaat", value: n.consistency, typical: avg(prev.compactMap(\.consistency)),
                  text: { "\(Int($0.rounded()))%" }, lowerIsBetter: false,

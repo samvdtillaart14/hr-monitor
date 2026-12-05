@@ -61,7 +61,7 @@ final class BLEManager: NSObject, ObservableObject {
         fitAlertSent = true
         let c = UNMutableNotificationContent()
         c.title = L("Band zit niet goed")
-        c.body = L("Al 10 minuten geen hartslag. Schuif de band iets hoger en wat strakker om je pols.")
+        c.body = L("Geen hartslag. Band hoger en strakker.")
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "pasvorm", content: c, trigger: nil))
     }

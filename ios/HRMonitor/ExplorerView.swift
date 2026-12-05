@@ -25,7 +25,7 @@ struct ExplorerView: View {
                 }
                 .tint(raw.isRecording ? .gray : .red)
             } footer: {
-                Text("Neemt alle data van alle characteristics op in ruw_<datum>.csv (zie Opnames). Loopt ook door met scherm uit.")
+                Text("Alle data naar ruw_<datum>.csv (Opnames), ook scherm uit.")
             }
 
             Section {
@@ -62,7 +62,7 @@ struct ExplorerView: View {
                     LabeledContent("IMU-frames", value: "\(whoop.imuFrames) · acc \(a.0)/\(a.1)/\(a.2)")
                 }
             } header: { Text("Whoop-decoder") } footer: {
-                Text("Historische records worden opgeslagen in whoop_historie_<datum>.csv (zie Opnames). Decodering van HR en huidtemperatuur is nog voorlopig.")
+                Text("Historie naar whoop_historie_<datum>.csv (Opnames). HR/temp voorlopig.")
             }
 
             if ble.chars.isEmpty {

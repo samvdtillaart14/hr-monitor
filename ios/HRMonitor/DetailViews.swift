@@ -209,10 +209,10 @@ struct SleepDetailView: View {
                     stress(n)
                 }
                 Collapsible(title: "Weektrends", open: $showTrends) { trends }
-                Text("Eigen berekeningen (scores-module), geen officiële Whoop-scores. Slaapfases worden geschat uit hartslag, HRV en beweging; vergelijkingen gebruiken de nachten die deze app heeft opgeslagen (max. 7).")
+                Text("Eigen berekening. Fases geschat; vergelijking: laatste 7 nachten.")
                     .font(.caption).foregroundStyle(Theme.muted)
             } else {
-                Text("Nog geen nacht gemeten. Laat de app 's nachts verbonden met de band (of laat de Whoop-app synchroniseren terwijl Pulse meeluistert).")
+                Text("Nog geen nacht. Laat app 's nachts verbonden.")
                     .foregroundStyle(Theme.muted).padding(.top, 40)
             }
         }
@@ -426,7 +426,7 @@ struct SleepDetailView: View {
                     GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(Theme.line); Capsule().fill(c).frame(width: max(6, g.size.width * Double(m) / Double(tot))) } }.frame(height: 10)
                 }
             }
-            Text("Slaapstress uit de scores-module: hartslag en HRV per minuut t.o.v. je eigen basislijn.").font(.caption).foregroundStyle(Theme.muted)
+            Text("Hartslag/HRV per minuut vs basislijn.").font(.caption).foregroundStyle(Theme.muted)
         }
     }
 
@@ -474,7 +474,7 @@ struct RecoveryDetailView: View {
                     Text("Te weinig data voor herstel: nog \(n.recoveryNeedsNights) \(n.recoveryNeedsNights == 1 ? "nacht" : "nachten") meten, of vul je normale HRV en rust-hartslag in (Gezondheid → profiel). Herstel vergelijkt met je eigen basislijn; een standaardbasislijn gaf onzin.")
                         .font(.subheadline).foregroundStyle(Theme.muted)
                 }
-                Card(index: 1, info: "Waarden van afgelopen nacht naast je eigen normaal; groen pijltje is gunstig.") {
+                Card(index: 1, info: "Afgelopen nacht vs normaal; groen = gunstig.") {
                     cmp("waveform.path.ecg", "Hartslagvariabiliteit", n.metrics.hrv, prev.compactMap(\.metrics.hrv), "%.0f", true)
                     Divider().overlay(Theme.line)
                     cmp("heart", "Rusthartslag", n.metrics.rhr, prev.compactMap(\.metrics.rhr), "%.0f", false)
@@ -482,7 +482,7 @@ struct RecoveryDetailView: View {
                     cmp("lungs", "Ademfrequentie", n.metrics.resp, prev.compactMap(\.metrics.resp), "%.0f", nil)
                     Divider().overlay(Theme.line)
                     cmp("moon", "Slaapprestatie", n.performance, prev.compactMap(\.performance), "%.0f%%", true)
-                    Label("Vandaag vergeleken met je eigen normaal (gemiddelde van eerdere nachten)", systemImage: "arrow.up.arrow.down").font(.caption).foregroundStyle(Theme.muted)
+                    Label("Vandaag vs normaal", systemImage: "arrow.up.arrow.down").font(.caption).foregroundStyle(Theme.muted)
                 }
                 Text("Weektrends").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                 TrendCard(title: "Herstel", points: model.nights.map { ($0.date, $0.recovery.map(Double.init)) }, domain: 0...125,
@@ -491,7 +491,7 @@ struct RecoveryDetailView: View {
                 TrendCard(title: "Rusthartslag", points: model.nights.map { ($0.date, $0.metrics.rhr) }, line: true)
                 TrendCard(title: "Ademfrequentie", points: model.nights.map { ($0.date, $0.metrics.resp) }, line: true, label: { String(format: "%.0f", $0) })
                 TrendCard(title: "Slaapprestatie", points: model.nights.map { ($0.date, $0.performance) }, line: true, label: { "\(Int($0))%" })
-                Text("Eigen berekening (scores-module): HRV, rust-HR, ademfrequentie en slaap t.o.v. je eigen basislijn. Basislijn: je Whoop-kalibratie, of anders je eigen nachten (vanaf 4).")
+                Text("HRV, rust-HR, adem, slaap vs eigen basislijn (Whoop-kalibratie of eigen nachten, vanaf 4).")
                     .font(.caption).foregroundStyle(Theme.muted)
             } else {
                 Text("Nog geen nacht gemeten.").foregroundStyle(Theme.muted).padding(.top, 40)
@@ -517,11 +517,11 @@ struct StrainDetailView: View {
         detailScroll("Belasting") {
             if let d {
                 BigRing(value: d.strain / 21, text: String(format: "%.1f", d.strain), label: "Belasting", color: DV.strainC)
-                Card(index: 1, info: "Tijd in rustige en zware hartslagzones vandaag, naast je eigen normaal.") {
+                Card(index: 1, info: "Zonetijd vandaag vs normaal.") {
                     cmp("heart", "Hartslagzones 1–3", d.zones13, prev.map(\.zones13))
                     Divider().overlay(Theme.line)
                     cmp("bolt.heart", "Hartslagzones 4–5", d.zones45, prev.map(\.zones45))
-                    Text("Nog niet gemeten: stappen en krachttraining (bewegingssensor nog niet ontcijferd).")
+                    Text("Niet gemeten: stappen, kracht.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
                 Text("Weektrends").font(.title2.bold()).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
@@ -532,7 +532,7 @@ struct StrainDetailView: View {
                           color: { _ in Theme.zones[4].color }, label: { DV.hm($0) })
                 TrendCard(title: "Energie (geschat, kcal)", points: model.days.map { ($0.date, $0.kcal) },
                           color: { _ in Theme.zones[3].color }, label: { "\(Int($0))" })
-                Text("Belasting en zones: scores-module (hartslagreserve met max- en rust-HR uit je profiel). Energie: Mifflin (rust) plus Keytel (hartslag) met je leeftijd, geslacht, gewicht en lengte uit het profiel (standaard 75 kg / 180 cm); tijd zonder metingen telt als rustverbruik. Een schatting.")
+                Text("Zones: hartslagreserve. Energie: Mifflin + Keytel, schatting.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }
         }
@@ -577,7 +577,7 @@ struct HealthMonitorView: View {
                 tile("waveform.path.ecg", "HRV", n?.metrics.hrv, "ms", "%.0f", prev.compactMap(\.metrics.hrv), higherIsBad: false)
                 skinTile
             }
-            Text("Bereik = gemiddelde ± 1 standaardafwijking van je eerdere nachten (min. 2 nachten nodig). Huidtemp Δ = verschil met je gemiddelde. Nog niet gemeten: bloedzuurstof.")
+            Text("Bereik = gem. ± 1 SD (min. 2 nachten). Huidtemp Δ = t.o.v. gem.")
                 .font(.caption).foregroundStyle(Theme.muted)
         }
     }
@@ -626,7 +626,7 @@ struct HealthMonitorView: View {
         let hist = prev.compactMap(\.metrics.skinTemp)
         let base = DV.mean(hist)
         let delta = n?.metrics.skinTemp.flatMap { v in base.map { v - $0 } }
-        return Card(info: "Verschil met je normale huidtemperatuur; een stijging kan op ziekte wijzen.") {
+        return Card(info: "Afwijking van normaal; stijging = mogelijk ziek.") {
             Label("HUIDTEMP Δ", systemImage: "thermometer.medium").font(Theme.label).tracking(1.2).foregroundStyle(Theme.muted)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(delta.map { String(format: "%+.1f", $0) } ?? "--").font(Theme.number(30)).monospacedDigit()

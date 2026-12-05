@@ -64,7 +64,7 @@ struct UpdateView: View {
                 .tint(Theme.accent)
                 Button("Opnieuw controleren") { Task { await up.check() } }
             } footer: {
-                Text("Opent AltStore en installeert de nieuwste build. Je pc met AltServer moet aan staan en op hetzelfde wifi zitten.")
+                Text("Installeert via AltStore. Pc met AltServer aan, zelfde wifi.")
             }
             Section {
                 Button("Bron toevoegen aan AltStore") { up.addSource() }

@@ -110,12 +110,12 @@ struct JournalView: View {
                 Section {
                     let e = j.effects()
                     if e.isEmpty {
-                        Text("Na minstens 5 avonden mét en 5 zónder een factor (met een gemeten nacht erna) zie je hier het effect.")
+                        Text("Effect na 5 avonden mét en 5 zonder.")
                             .font(.footnote).foregroundStyle(Theme.muted)
                     }
                     ForEach(e, id: \.tag) { EffectRow(e: $0) }
                 } header: { Text("Wat beïnvloedt je herstel") } footer: {
-                    Text("Verschil in de nacht erna, mét vergeleken met zónder. Een verband, geen bewijs: dagen met sport hebben vaak ook andere verschillen.")
+                    Text("Nacht erna, met vs zonder. Verband, geen bewijs.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -179,7 +179,7 @@ struct WeekReportView: View {
                     row("Rust-HR", a.rhr, b.rhr, "%.0f bpm", higherIsBetter: false)
                     row("Regelmaat", a.consistency, b.consistency, "%.0f%%", higherIsBetter: true)
                 }
-                Text("Vergeleken met de 7 dagen daarvoor. Alleen nachten die Pulse heeft gemeten.").font(.caption).foregroundStyle(Theme.muted)
+                Text("Vs 7 dagen eerder. Alleen gemeten nachten.").font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
         .background(Theme.bg.ignoresSafeArea())
@@ -411,7 +411,7 @@ enum InsightNotifications {
         let hist = NightArchive.shared.metrics(before: key, limit: 30)
         guard let devs = Insights.illnessWarning(n.metrics, history: hist) else { return }
         UserDefaults.standard.set(key, forKey: InsightSettings.lastIllnessKey)
-        post("ziekte", "Let op: je lichaam reageert anders", text(devs) + " Dit gaat vaak vooraf aan ziek worden. Doe het rustig aan en slaap extra.")
+        post("ziekte", "Let op: je lichaam reageert anders", text(devs) + " Vaak vóór ziek worden. Rust uit.")
     }
 
     static func text(_ d: [Insights.Deviation]) -> String {
@@ -446,7 +446,7 @@ struct InsightSettingsSection: View {
             Toggle("Ziekte-waarschuwing", isOn: $illness)
             Toggle("Melding bij afwijkende waarden", isOn: $abnormal)
         } header: { Text("Inzichten") } footer: {
-            Text("De ziekte-waarschuwing komt 's ochtends als minstens twee van rust-HR, HRV, huidtemperatuur, ademhaling en SpO2 tegelijk duidelijk afwijken van je eigen basislijn, of één ervan twee nachten op rij (na 5 gemeten nachten). De melding bij afwijkende waarden komt al bij één waarde die vannacht duidelijk afwijkt, hooguit één per ochtend. Geen medisch advies.")
+            Text("Ziekte: ≥2 waarden wijken af, of 1 twee nachten (na 5 nachten). Afwijking: 1 waarde, max. 1× per ochtend. Geen medisch advies.")
         }
         .tint(Theme.accent)
         .onChange(of: journal) { _, _ in InsightNotifications.scheduleJournal() }

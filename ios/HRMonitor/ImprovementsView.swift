@@ -106,7 +106,7 @@ struct ImprovementsCard: View {
             if loading && tips.isEmpty {
                 ProgressView().frame(maxWidth: .infinity)
             } else if tips.isEmpty {
-                Text("Niets dringends: je zit op alle punten goed. Houd je huidige ritme vast.")
+                Text("Niets dringends. Houd je ritme.")
                     .font(.subheadline).foregroundStyle(Theme.muted)
             } else {
                 ForEach(Array(tips.prefix(3).enumerated()), id: \.element.id) { k, t in
@@ -142,13 +142,13 @@ struct ImprovementsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Theme.gap) {
-                Text("Belangrijkste eerst. Begin met de bovenste en pak per week één of twee punten op; vink stappen af zodra ze lukken. Afvinken begint elke maandag opnieuw.")
+                Text("Belangrijkste eerst. 1–2 per week; vink af. Reset maandag.")
                     .font(.subheadline).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
                 if tips.isEmpty {
                     Card { Text("Niets dringends: je zit op alle punten goed.").font(.subheadline) }
                 }
                 ForEach(Array(tips.enumerated()), id: \.element.id) { k, t in tipCard(k, t) }
-                Text("Volgorde: geschatte winst op dezelfde schaal als Levensduur, plus herstel en slaapschuld. Eigen vuistregels; geen medisch advies. Punten met 'algemeen' worden persoonlijk zodra er genoeg nachten en dagen zijn gemeten.")
+                Text("Op winst (schaal Levensduur), herstel, slaapschuld. Vuistregels, geen advies. 'Algemeen' wordt persoonlijk met data.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }

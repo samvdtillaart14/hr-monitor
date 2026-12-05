@@ -58,9 +58,9 @@ final class ImprovementsTests: XCTestCase {
         XCTAssertTrue(steps.title.contains("3.000"), steps.title)
         XCTAssertTrue(steps.why.contains("5.200"), steps.why)
         let rhr = t.first { $0.id == "recovery.rhr" }!
-        XCTAssertTrue(rhr.why.contains("2 van de laatste 5"), rhr.why)
+        XCTAssertTrue(rhr.why.contains("2/5 nachten"), rhr.why)
         let hours = t.first { $0.id == "sleep.hours" }!
-        XCTAssertTrue(hours.title.contains("60 minuten"), hours.title)
+        XCTAssertTrue(hours.title.contains("60 min"), hours.title)
         XCTAssertTrue(t.allSatisfy { !$0.generic })
     }
 

@@ -93,7 +93,7 @@ struct SleepEditSheet: View {
                     DatePicker("In slaap", selection: $start, in: range)
                     DatePicker("Wakker", selection: $end, in: start...range.upperBound)
                 } footer: {
-                    Text("Wakker worden tussendoor (wc, even op je telefoon) telt als wakker binnen de slaap. Tijd zonder metingen van de band telt als slaap.")
+                    Text("Tussendoor wakker = wakker in slaap. Geen meting = slaap.")
                 }
                 if night.manual {
                     Section {
@@ -200,9 +200,9 @@ struct ActivityEditSheet: View {
                         DatePicker("Einde", selection: $end, in: start...Date())
                     }
                 } footer: {
-                    Text(startNow ? "Stop de activiteit op Vandaag als je klaar bent. Hartslag wordt alleen opgeslagen als de app met je band verbonden is."
-                                  + (gps ? " De route wordt opgenomen met de GPS van je iPhone, ook met het scherm uit (kost wat extra batterij)." : "")
-                                  : "Statistieken komen uit de opgeslagen hartslag in deze periode. Een GPS-route kan alleen bij Nu starten.")
+                    Text(startNow ? "Stop op Vandaag. Hartslag alleen met band verbonden."
+                                  + (gps ? " Route via GPS, ook met scherm uit." : "")
+                                  : "Uit opgeslagen hartslag. GPS-route alleen via Nu starten.")
                 }
                 if let existing {
                     Section {
@@ -354,7 +354,7 @@ struct ActivityDetailView: View {
                 .chartXAxis { AxisMarks(values: [a.start, a.effectiveEnd]) { _ in AxisValueLabel(format: .dateTime.hour().minute()) } }
                 .frame(height: 220)
             } else {
-                Text("Geen hartslag opgeslagen in deze periode. De app moet tijdens de activiteit met je band verbonden zijn, of de Whoop-historie moet zijn uitgelezen.")
+                Text("Geen hartslag. Band moest verbonden zijn, of Whoop-historie uitgelezen.")
                     .font(.subheadline).foregroundStyle(Theme.muted)
             }
         }
@@ -446,8 +446,8 @@ struct ActivityDetailView: View {
     }
 
     private func note(_ a: Activity) -> String {
-        var t = "Zones op basis van je hartslagreserve (max- en rust-HR uit je profiel). Calorieën zijn een schatting uit je hartslag. Stappen komen van je iPhone (alleen als je hem bij je had)."
-        if a.auto { t += " Automatisch herkend op verhoogde hartslag; tik op ⋯ om de soort of tijden aan te passen of te verwijderen." }
+        var t = "Zones: hartslagreserve. Kcal: schatting. Stappen: iPhone."
+        if a.auto { t += " Automatisch herkend. Tik ⋯ om aan te passen." }
         return t
     }
 }
@@ -486,7 +486,7 @@ struct RouteCard: View {
         let p = pts
         VStack(alignment: .leading, spacing: Theme.gap) {
             if recorder.denied && live {
-                Text("Geen toegang tot je locatie. Zet die aan in Instellingen › Pulse › Locatie. Hartslag en statistieken lopen gewoon door.")
+                Text("Geen locatie. Zet aan: Instellingen › Pulse › Locatie.")
                     .font(.subheadline).foregroundStyle(Theme.hr)
             } else if live, let f = recorder.lastFix {
                 TimelineView(.periodic(from: .now, by: 10)) { ctx in

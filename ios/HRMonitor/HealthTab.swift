@@ -37,7 +37,7 @@ enum AgeModel {
         let cons = consV.count >= minNights ? DV.mean(consV) : nil
         f.append(AgeFactor(group: "Slaap", name: "Slaapregelmaat", value: cons,
                            years: cons.map { clamp((75 - $0) / 20, 1.5) } ?? 0, lo: 40, hi: 100, fmt: pct,
-                           info: "Elke dag rond dezelfde tijd slapen en opstaan. Onder 75% telt het als extra jaren, daarboven als winst.",
+                           info: "Vaste tijden. Onder 75% = extra jaren.",
                            missing: cons == nil ? "Te weinig data: regelmaat vergelijkt elke nacht met de nachten ervoor; nodig zijn \(minNights) nachten met een vorige nacht erbij (nu \(consV.count))." : nil))
         let hours = enoughNights ? DV.mean(nights.map { Double($0.r.asleepMin) }) : nil
         f.append(AgeFactor(group: "Slaap", name: "Uren slaap", value: hours,
@@ -55,15 +55,15 @@ enum AgeModel {
                            info: "Matige inspanning. De WHO adviseert minstens 150 minuten per week.", missing: dayNote))
         f.append(AgeFactor(group: "Belasting", name: "Zones 4–5 per week", value: z45,
                            years: z45.map { clamp((25 - $0) / 50, 1.5) } ?? 0, lo: 0, hi: 90, fmt: hm,
-                           info: "Zware inspanning; telt dubbel volgens de WHO-norm (75 min zwaar ≈ 150 min matig).", missing: dayNote))
+                           info: "Zwaar; telt dubbel (75 ≈ 150 min matig).", missing: dayNote))
         f.append(AgeFactor(group: "Belasting", name: "Krachttraining per week", value: strengthMin,
                            years: strengthMin.map { clamp((90 - $0) / 61, 1.5) } ?? 0, lo: 0, hi: 180, fmt: hm,
-                           info: "Zelf invullen in je profiel: de band stuurt (nog) geen bewegingsdata die we kunnen herkennen.",
-                           missing: strengthMin == nil ? "Nog niet ingevuld. Vul je minuten krachttraining per week in bij je profiel (rechtsboven op Gezondheid)." : nil))
+                           info: "Vul in bij profiel; band meet dit niet.",
+                           missing: strengthMin == nil ? "Niet ingevuld. Vul krachtmin./week in bij profiel." : nil))
         f.append(AgeFactor(group: "Belasting", name: "Stappen per dag", value: steps,
                            years: steps.map { clamp((8300 - $0) / 4000, 1.5) } ?? 0, lo: 2000, hi: 14000, fmt: { "\(Int($0))" },
-                           info: "Zelf invullen in je profiel (bv. uit Apple Gezondheid). Rond 8.000 per dag is neutraal.",
-                           missing: steps == nil ? "Nog niet ingevuld. De band telt geen stappen; vul je gemiddelde uit Apple Gezondheid in bij je profiel (rechtsboven op Gezondheid)." : nil))
+                           info: "Vul in bij profiel. ~8.000/dag neutraal.",
+                           missing: steps == nil ? "Niet ingevuld. Vul gem. stappen in bij profiel." : nil))
         // Fitheid
         let rhrV = nights.compactMap(\.metrics.rhr)
         let rhr = rhrV.count >= minNights ? DV.mean(rhrV) : nil
@@ -71,10 +71,10 @@ enum AgeModel {
         let expected = (male ? 47 : 40) - 0.35 * (age - 25)
         f.append(AgeFactor(group: "Fitheid", name: "VO₂max (geschat)", value: vo2,
                            years: vo2.map { clamp((expected - $0) * 0.34, 3) } ?? 0, lo: 30, hi: 60, fmt: { "\(Int($0.rounded()))" },
-                           info: "Geschat uit je rust-HR en leeftijd (15,3 × HRmax / HRrust). Sterkste losse voorspeller van levensduur.", missing: rhr == nil ? nightNote : nil))
+                           info: "Uit rust-HR en leeftijd (15,3 × HRmax / HRrust). Sterke voorspeller levensduur.", missing: rhr == nil ? nightNote : nil))
         f.append(AgeFactor(group: "Fitheid", name: "Rusthartslag", value: rhr,
                            years: rhr.map { clamp(($0 - 60) * 0.1, 1.5) } ?? 0, lo: 80, hi: 45, fmt: { "\(Int($0.rounded()))" },
-                           info: "Gemeten tijdens je slaap. Lager is meestal fitter; 60 bpm is neutraal.", missing: rhr == nil ? nightNote : nil))
+                           info: "In slaap gemeten. Lager = fitter; 60 neutraal.", missing: rhr == nil ? nightNote : nil))
         return f
     }
 
@@ -182,7 +182,7 @@ struct HealthTab: View {
                         Text("NAAR LEVENSDUUR-DETAILS").font(Theme.label).tracking(2).frame(maxWidth: .infinity).padding()
                             .background(Theme.cardHi, in: RoundedRectangle(cornerRadius: 14))
                     }.disabled(age == nil)
-                    Text("Schatting met eigen vuistregels; geen medische meting. Zie de details voor wat meetelt.")
+                    Text("Schatting, geen medische meting.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }.padding()
             }
@@ -290,7 +290,7 @@ struct HealthspanView: View {
                     }.foregroundStyle(Theme.text).padding(.top, 6)
                     ForEach(factors.filter { $0.group == g }) { f in row(f) }
                 }
-                Text("Waarden: gemiddelden over de dagen die de app heeft opgeslagen (30-dagenmarker) en over de wekelijkse momentopnames (6-maandenmarker, groeit vanzelf). Afgesteld zodat een referentieweek ongeveer dezelfde bijdragen geeft als de Whoop-app; blijft een schatting.")
+                Text("Gemiddelden: opgeslagen dagen (30 d) en weekopnames (6 mnd). Schatting, afgestemd op Whoop.")
                     .font(.caption).foregroundStyle(Theme.muted)
             }.padding()
         }
@@ -439,7 +439,7 @@ struct ProfileSheet: View {
                     LabeledContent("Rust-hartslag (berekend)",
                                    value: restHrAuto > 0 ? "\(Int(restHrAuto)) bpm" : "na 3 nachten · nu \(Int(UserProfile.restHr))")
                 } header: { Text("Hartslag") } footer: {
-                    Text("Bepaalt je hartslagzones, belasting en calorieën. De rust-hartslag rekent de app zelf uit: de mediaan van je rust-HR over de gemeten nachten (gemiddelde hartslag tijdens de slaap), vanaf 3 nachten. Vul je max-hartslag in: je hoogste gemeten hartslag in (bv. uit een maximale inspanningstest of de Whoop-app). Leeg = schatting 208 − 0,7 × leeftijd.")
+                    Text("Voor zones, belasting, kcal. Rust-HR: mediaan nachten (vanaf 3). Leeg max-HR = 208 − 0,7 × leeftijd.")
                 }
                 Section {
                     LabeledContent("Gewicht (kg)") {
@@ -457,7 +457,7 @@ struct ProfileSheet: View {
                         TextField("bv. 55", text: $baseRhrText).keyboardType(.numberPad).multilineTextAlignment(.trailing)
                     }
                 } header: { Text("Je normale waarden") } footer: {
-                    Text("Startpunt voor herstel en slaapstress zolang de app nog geen 4 nachten van je heeft gemeten. Neem je gemiddelde uit de Whoop-app. Leeg = herstel verschijnt pas na 4 nachten.")
+                    Text("Startpunt tot 4 nachten gemeten. Leeg = herstel na 4 nachten.")
                 }
                 Section {
                     LabeledContent("Kalibratie", value: calStatus)
@@ -468,7 +468,7 @@ struct ProfileSheet: View {
                         }
                     }
                 } header: { Text("Afstemming op Whoop") } footer: {
-                    Text("Kies whoop-calibration.json (gemaakt uit je Whoop-export) via de Bestanden-app. Dan rekenen belasting, slaap en herstel met jouw afgestemde formules. Het bestand blijft alleen op je iPhone.")
+                    Text("Kies whoop-calibration.json (Bestanden). Blijft op je iPhone.")
                 }
                 Section {
                     TextField("Krachttraining, minuten per week", text: $strengthText).keyboardType(.numberPad)
@@ -584,11 +584,11 @@ struct HrrCard: View {
                     Text("\(last.type.name), \(last.effectiveEnd.formatted(.dateTime.locale(DV.nl).weekday(.abbreviated).day().month(.abbreviated)))"
                          + (normal.map { " · normaal −\(Int($0.rounded()))" } ?? ""))
                         .font(.caption).foregroundStyle(Theme.muted)
-                    Text("Hoe sneller je hartslag zakt, hoe fitter je hart. Meer dan 18 bpm in de eerste minuut is goed, minder dan 12 is laag.")
+                    Text("Snellere daling = fitter. >18 bpm eerste minuut goed, <12 laag.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
             } else {
-                Text("Verschijnt na een activiteit waarbij de band ook de 2 minuten erna meet. Blijf even verbonden na het stoppen.")
+                Text("Na activiteit, 2 min na stop verbonden.")
                     .font(.subheadline).foregroundStyle(Theme.muted)
             }
         }
@@ -671,7 +671,7 @@ struct SignalsCard: View {
                             Text(Self.fmt(s.deviation)).font(.caption).monospacedDigit().foregroundStyle(s.deviates ? Theme.hr : Theme.muted)
                         }
                     }
-                    Text("Waarschuwing als 2 signalen tegelijk afwijken, of 1 signaal twee nachten op rij. Geen medisch advies.")
+                    Text("Bij 2 signalen, of 1 twee nachten. Geen medisch advies.")
                         .font(.caption).foregroundStyle(Theme.muted)
                 }
             }

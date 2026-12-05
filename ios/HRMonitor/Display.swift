@@ -44,7 +44,7 @@ struct DisplaySettingsSection: View {
                 Text("Systeem").tag(""); Text("Nederlands").tag("nl"); Text("English").tag("en")
             }
         } header: { Text("Weergave") } footer: {
-            Text("Herstart de app om de taal te wisselen. Je kunt de taal ook kiezen in iOS-instellingen › Pulse › Taal.")
+            Text("Herstart app voor taal. Ook: iOS › Pulse › Taal.")
         }
         Section {
             Toggle("Live: min / gem / max", isOn: $liveMinMax)
@@ -56,7 +56,7 @@ struct DisplaySettingsSection: View {
             Toggle("Gezondheid: verouderingstempo", isOn: $pace)
             Toggle("Levensduur: leeftijd per week", isOn: $weekAge)
         } header: { Text("Weergave") } footer: {
-            Text("Zet onderdelen uit die je niet nodig hebt. Slaapfases zijn geschat uit hartslag; de biologische leeftijd per week schommelt. Er wordt niets gewist.")
+            Text("Zet onderdelen uit. Niets wordt gewist.")
         }
         .tint(Theme.accent)
     }
