@@ -187,7 +187,7 @@ struct ContentView: View {
             }
             .background(Theme.bg.ignoresSafeArea())
             .scrollContentBackground(.hidden)
-            .navigationTitle("Pulse")
+            .navigationTitle("").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if devMode {
                     ToolbarItem(placement: .topBarLeading) {
