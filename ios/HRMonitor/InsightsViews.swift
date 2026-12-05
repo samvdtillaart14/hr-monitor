@@ -104,19 +104,15 @@ struct JournalView: View {
                             newTag = ""
                         }.disabled(newTag.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                } header: { Text("Vandaag") } footer: {
-                    Text("Tik aan wat \(Journal.dayWord()) gold. Niets aangetikt telt ook: dat is je vergelijking.")
-                }
+                } header: { Text("Vandaag") }
                 Section {
                     let e = j.effects()
                     if e.isEmpty {
-                        Text("Effect na 5 avonden mét en 5 zonder.")
+                        Text("Na 5 avonden mét en 5 zonder")
                             .font(.footnote).foregroundStyle(Theme.muted)
                     }
                     ForEach(e, id: \.tag) { EffectRow(e: $0) }
-                } header: { Text("Wat beïnvloedt je herstel") } footer: {
-                    Text("Nacht erna, met vs zonder. Verband, geen bewijs.")
-                }
+                } header: { Text("Wat beïnvloedt je herstel") }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg.ignoresSafeArea())

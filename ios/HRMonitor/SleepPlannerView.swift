@@ -105,14 +105,14 @@ struct SleepPlannerView: View {
                 .frame(width: 60, height: 60).overlay(Circle().stroke(Theme.line, lineWidth: 1.5))
             Group {
                 if late {
-                    Text("Je bedtijd van \(clock(p.bedtime)) is voorbij. Ga zo snel mogelijk: nu haal je nog ~\(reach)% van je slaapbehoefte vóór \(clock(p.wake)).")
+                    Text("Bedtijd \(clock(p.bedtime)) voorbij: nu nog ~\(reach)%")
                 } else {
-                    Text("Ga om **\(clock(p.bedtime))** naar bed om **\(pct)%** van je slaapbehoefte te halen vóór \(clock(p.wake)).")
+                    Text("Bed **\(clock(p.bedtime))** → **\(pct)%** slaap")
                 }
             }
             .font(.title3).multilineTextAlignment(.center)
             if workday && wakeMin > alarm.workStart - 30 {
-                Label("Je werkt om \(SleepAlarm.clock(minutes: alarm.workStart)); deze wektijd is krap.", systemImage: "briefcase")
+                Label("Werk \(SleepAlarm.clock(minutes: alarm.workStart)): krap", systemImage: "briefcase")
                     .font(.footnote).foregroundStyle(Theme.zones[3].color)
             }
         }
@@ -154,7 +154,7 @@ struct SleepPlannerView: View {
                 Spacer()
                 Text(hm(p.need.total)).font(Theme.number(20)).monospacedDigit()
             }
-            Text("Doel \(Int(p.goal.fraction * 100))%: \(hm(p.goalSleepMin)) slaap. Met \(Int(p.efficiency.rounded()))% slaapefficiëntie en \(Int(p.latencyMin)) min inslapen is dat \(hm(p.inBedMin)) in bed.")
+            Text("\(Int(p.goal.fraction * 100))% = \(hm(p.goalSleepMin)) slaap, \(hm(p.inBedMin)) in bed")
                 .font(.footnote).foregroundStyle(Theme.muted)
         }
     }
@@ -255,8 +255,6 @@ struct SleepPlannerView: View {
                     .textSelection(.enabled)
                 }
             }
-            Text("Uit: 2× tikken op trillende band. Hier uitzetten = band uit.")
-                .font(.caption2).foregroundStyle(Theme.muted)
         }
     }
 }
