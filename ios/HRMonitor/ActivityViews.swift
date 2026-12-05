@@ -139,7 +139,7 @@ struct ActivityRowView: View {
             .background(color.opacity(0.85), in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
                 Text(name.uppercased()).font(.subheadline.weight(.bold)).tracking(1.5)
-                if auto { Text("automatisch herkend · houd ingedrukt om te wijzigen").font(.caption2).foregroundStyle(Theme.muted) }
+                if auto { Text("automatisch herkend").font(.caption2).foregroundStyle(Theme.muted) }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

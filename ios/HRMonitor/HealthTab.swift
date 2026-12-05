@@ -144,7 +144,7 @@ struct HealthTab: View {
                 VStack(spacing: Theme.gap) {
                     if age == nil {
                         Card {
-                            Text("Vul je geboortedatum in om je biologische leeftijd te schatten.").font(.subheadline)
+                            Text("Vul je geboortedatum in.").font(.subheadline)
                             Button("Profiel invullen") { showProfile = true }.buttonStyle(.borderedProminent)
                         }
                     }
@@ -160,7 +160,6 @@ struct HealthTab: View {
                     NavigationLink { MonthReportView() } label: {
                         Card(title: "Maandrapport") {
                             HStack {
-                                Text("Vorige maand vergeleken met de maand daarvoor").font(.subheadline).foregroundStyle(Theme.text)
                                 Spacer()
                                 Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
                             }
@@ -169,7 +168,6 @@ struct HealthTab: View {
                     NavigationLink { WeekReportView() } label: {
                         Card(title: "Weekrapport") {
                             HStack {
-                                Text("Slaap, herstel en trends van deze week, met één advies").font(.subheadline).foregroundStyle(Theme.text)
                                 Spacer()
                                 Image(systemName: "chevron.right").foregroundStyle(Theme.muted)
                             }
@@ -434,9 +432,7 @@ struct ProfileSheet: View {
                     }
                     LabeledContent("Rust-hartslag (berekend)",
                                    value: restHrAuto > 0 ? "\(Int(restHrAuto)) bpm" : "na 3 nachten · nu \(Int(UserProfile.restHr))")
-                } header: { Text("Hartslag") } footer: {
-                    Text("Voor zones, belasting, kcal. Rust-HR: mediaan nachten (vanaf 3). Leeg max-HR = 208 − 0,7 × leeftijd.")
-                }
+                } header: { Text("Hartslag") }
                 Section {
                     LabeledContent("Gewicht (kg)") {
                         TextField("75", text: $weightText).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
@@ -444,7 +440,7 @@ struct ProfileSheet: View {
                     LabeledContent("Lengte (cm)") {
                         TextField("180", text: $heightText).keyboardType(.numberPad).multilineTextAlignment(.trailing)
                     }
-                } header: { Text("Lichaam") } footer: { Text("Voor het rustverbruik en de calorieën. Leeg = 75 kg / 180 cm.") }
+                } header: { Text("Lichaam") }
                 Section {
                     LabeledContent("HRV (ms)") {
                         TextField("bv. 30", text: $baseHrvText).keyboardType(.numberPad).multilineTextAlignment(.trailing)
@@ -452,9 +448,7 @@ struct ProfileSheet: View {
                     LabeledContent("Rust-hartslag (bpm)") {
                         TextField("bv. 55", text: $baseRhrText).keyboardType(.numberPad).multilineTextAlignment(.trailing)
                     }
-                } header: { Text("Je normale waarden") } footer: {
-                    Text("Startpunt tot 4 nachten gemeten. Leeg = herstel na 4 nachten.")
-                }
+                } header: { Text("Je normale waarden") }
                 Section {
                     LabeledContent("Kalibratie", value: calStatus)
                     Button("Kalibratiebestand kiezen…") { importing = true }
@@ -463,13 +457,11 @@ struct ProfileSheet: View {
                             UserProfile.removeCalibration(); calStatus = "Niet geladen (standaard)"
                         }
                     }
-                } header: { Text("Afstemming op Whoop") } footer: {
-                    Text("Kies whoop-calibration.json (Bestanden). Blijft op je iPhone.")
-                }
+                } header: { Text("Afstemming op Whoop") }
                 Section {
                     TextField("Krachttraining, minuten per week", text: $strengthText).keyboardType(.numberPad)
                     TextField("Stappen per dag (gemiddeld)", text: $stepsText).keyboardType(.numberPad)
-                } header: { Text("Zelf invullen") } footer: { Text("De band stuurt dit (nog) niet. Leeg laten = telt niet mee.") }
+                } header: { Text("Zelf invullen") }
             }
             .navigationTitle("Profiel")
             .toolbar {

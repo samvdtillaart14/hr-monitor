@@ -49,9 +49,7 @@ struct SettingsView: View {
                         Text("Laatst klaar: \(d.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: DV.nl)))").font(.footnote).foregroundStyle(Theme.muted)
                     }
                 }
-            } header: { Text("Synchronisatie") } footer: {
-                Text(selfSync ? "Haalt elke 15 min historie op. Whoop-app aan: laat bevestigen aan Whoop. Dicht: app bevestigt, Whoop mist die data." : "Uit: alleen meelezen; Whoop houdt data. Aan: zonder Whoop-app.")
-            }
+            } header: { Text("Synchronisatie") }
             Section {
                 Toggle("Ochtendmelding", isOn: $morning).tint(Theme.accent)
                     .onChange(of: morning) { _, on in if on { MorningBrief.requestPermission() } }
@@ -65,9 +63,7 @@ struct SettingsView: View {
                     Text("Scherm nu \(screen.screenOn ? "aan" : "uit") · afgelopen 24 u \(tonight.count)× aan, \(tonight.filter(\.unlocked).count)× ontgrendeld")
                         .font(.footnote).foregroundStyle(Theme.muted)
                 }
-            } header: { Text("Slaap en ochtend") } footer: {
-                Text("De ochtendmelding komt zodra je na \(Self.clock(morningStart)) je telefoon ontgrendelt of het scherm 10 s aan staat, één keer per dag. Met 'Telefoon aan = wakker' tellen minuten met ontgrendelde telefoon (of scherm langer dan 30 s aan) nooit als slaap; een melding die alleen het scherm laat oplichten telt niet. Werkt alleen als de app op de achtergrond draait, dus met de band verbonden. Schermtijd zelf kan iOS niet aan deze app geven.")
-            }
+            } header: { Text("Slaap en ochtend") }
             Section {
                 Button {
                     exporting = true
@@ -87,16 +83,12 @@ struct SettingsView: View {
                         if exporting { Spacer(); ProgressView() }
                     }
                 }.disabled(exporting)
-            } header: { Text("Bandgegevens") } footer: {
-                Text("De app bewaart de data van de band automatisch, steeds de laatste \(BandLog.keepDays) dagen. Delen maakt zip-bestanden van max. 25 MB, klein genoeg om naar Claude te sturen.")
-            }
+            } header: { Text("Bandgegevens") }
             InsightSettingsSection()
             DisplaySettingsSection()
             Section {
                 Toggle("GPS automatisch aan", isOn: $acts.autoGps).tint(Theme.accent)
-            } header: { Text("Activiteiten") } footer: {
-                Text("GPS automatisch bij hoge hartslag of hardlopen/fietsen. Locatie: \"Altijd\".")
-            }
+            } header: { Text("Activiteiten") }
             Section {
                 Toggle("Zuurstof (SpO2)", isOn: $showSpo2).tint(Theme.accent)
                 Toggle("Huidtemperatuur", isOn: $showSkin).tint(Theme.accent)
@@ -105,9 +97,7 @@ struct SettingsView: View {
                 Toggle("VO₂max (geschat)", isOn: $showVo2).tint(Theme.accent)
                 Toggle("Lichaamssignalen (ziekte)", isOn: $showSignals).tint(Theme.accent)
                 Toggle("Inactiviteit", isOn: $showInactivity).tint(Theme.accent)
-            } header: { Text("Band-functies op Gezondheid") } footer: {
-                Text("SpO2 voorlopig. Huidtemp = afwijking van normaal.")
-            }
+            } header: { Text("Band-functies op Gezondheid") }
             Section {
                 Toggle("Activiteiten automatisch herkennen", isOn: Binding(get: { !autoDetectOff }, set: { autoDetectOff = !$0 })).tint(Theme.accent)
                 Toggle("Dubbeltik op band start/stopt activiteit", isOn: $tapActivity).tint(Theme.accent)
@@ -115,16 +105,12 @@ struct SettingsView: View {
                 Toggle("Melding bij bandbatterij 10%", isOn: Binding(get: { !lowBatteryOff }, set: { lowBatteryOff = !$0 })).tint(Theme.accent)
                 Toggle("Melding als de band niet goed zit", isOn: Binding(get: { !fitOff }, set: { fitOff = !$0 })).tint(Theme.accent)
                 Toggle("Band trilt 3× bij 5% batterij", isOn: Binding(get: { !battery5Off }, set: { battery5Off = !$0 })).tint(Theme.accent)
-            } header: { Text("Activiteiten") } footer: {
-                Text("2× dubbeltik: start activiteit (zelfde soort). 1× dubbeltik: stop. Band trilt 1× bij eerste tik, 2× start, 3× stop.")
             }
             Section {
                 Toggle("Altijd alles opnemen", isOn: Binding(get: { !alwaysOff }, set: { on in
                     alwaysOff = !on
                     if !on { rec.stop(); raw.stop() }
                 })).tint(Theme.accent)
-            } footer: {
-                Text("Alle banddata per dag naar Opnames. ~10–50 MB/dag.")
             }
             Section {
                 Toggle("Ontwikkelaarsopties", isOn: $devMode).tint(Theme.accent)
@@ -132,10 +118,6 @@ struct SettingsView: View {
                     NavigationLink { ExplorerView() } label: { Label("Verkenner (BLE-data en commando's)", systemImage: "antenna.radiowaves.left.and.right") }
                     NavigationLink { FilesView() } label: { Label("Opnames (CSV-bestanden)", systemImage: "folder") }
                 }
-            } footer: {
-                Text(devMode
-                     ? "Verkenner en opnames zichtbaar. Lopende opnames gaan door."
-                     : "Toont Verkenner en ruwe opnames. Alleen voor ontcijferen.")
             }
             BackupSection()
             if !devMode && alwaysOff && (rec.isRecording || raw.isRecording) {
