@@ -73,9 +73,16 @@ Resultaatcodes in het antwoord (type 0x24, byte @12): 0 = mislukt, 1 = ok, 2 = b
 | 141 / 0x8D | ? | Onderdeel van de verbindingsreeks van de Whoop-app | ? | Eigen | Gezien |
 | 145 / 0x91 | GET_HELLO | Hello. Antwoord met o.a. serienummer en versies | `01` | Eigen, noop | Dev |
 | 146 / 0x92 | ? | Bij verbinden | ? | Eigen | Gezien |
-| 155–158 / 0x9B–0x9E | ? | Nieuw na opnieuw pairen (resultaat 1) | ? | Eigen | Gezien. Onbekend |
+| 148 / 0x94 | SET_WEAR_DETECTION_OVERRIDE | Band forceert "om de pols" | `01 01` aan, `01 00` uit | noop | ⚠ Niet sturen (blijft bewaard, sensoren blijven aan) |
+| **149 / 0x95** | SET_LED_ACCESSIBILITY | **Enige LED-commando van de 5.0**: toegankelijkheidsmodus van het statuslampje (ander knipperpatroon) | `01 01` aan, `01 00` uit | noop, OpenStrap | Dev (LED-test). Blijft bewaard; altijd terugzetten |
+| 151 / 0x97 | GET_BATTERY_PACK_INFO | Batterijpakket | `01` | noop | Dev (LED-test) |
+| 155–159 / 0x9B–0x9F | START/LOAD/VERIFY/PROCESS_CERTIFICATE, LOCK_DEVICE | Certificaat/autorisatie (gezien na opnieuw pairen, resultaat 1) | | noop | ⚠ Niet sturen |
 
 Waar W4 een nummer noemt dat hierboven ontbreekt, is het op de 5.0 niet gezien. Behandel zo'n nummer als onbekend en verstuur het niet.
+
+## Statuslampje (LED)
+
+Onderzoek 6-12-2026 (noop-commandomatrix voor firmware 50.42.1.0, OpenStrap/protocol, analyse Whoop-app 5.80.2 in ribhupanwar/whoop-mg-client): de 5.0 heeft **geen** commando om het statuslampje direct aan te zetten of een kleur te kiezen. De firmware stuurt het lampje zelf (dubbeltik = batterij, opladen, blauw knipperen = koppelen). De Whoop-app stuurt ook geen LED-commando. Het enige LED-commando is 149 (toegankelijkheidsmodus). Cmd 39–44 (LED_DRIVE e.d.) zijn de optische sensor en bestaan op de 5.0 niet (resultaat 3). Testscherm: Instellingen → Ontwikkelaarsopties → LED-lampje testen.
 
 ## Wat de band stuurt
 
