@@ -117,6 +117,7 @@ struct SettingsView: View {
                 if devMode {
                     NavigationLink { ExplorerView() } label: { Label("Verkenner (BLE-data en commando's)", systemImage: "antenna.radiowaves.left.and.right") }
                     NavigationLink { FilesView() } label: { Label("Opnames (CSV-bestanden)", systemImage: "folder") }
+                    NavigationLink { LedTestView() } label: { Label("LED-lampje testen", systemImage: "lightbulb") }
                 }
             }
             BackupSection()
