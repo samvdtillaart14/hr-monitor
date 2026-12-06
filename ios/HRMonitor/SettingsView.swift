@@ -101,6 +101,7 @@ struct SettingsView: View {
             Section {
                 Toggle("Activiteiten automatisch herkennen", isOn: Binding(get: { !autoDetectOff }, set: { autoDetectOff = !$0 })).tint(Theme.accent)
                 Toggle("Dubbeltik op band start/stopt activiteit", isOn: $tapActivity).tint(Theme.accent)
+                NavigationLink { BandControlView() } label: { Label("Bandbediening: zo werkt dubbeltikken", systemImage: "hand.tap") }
                 Toggle("Samenvatting na activiteit", isOn: Binding(get: { !summaryOff }, set: { summaryOff = !$0 })).tint(Theme.accent)
                 Toggle("Melding bij bandbatterij 10%", isOn: Binding(get: { !lowBatteryOff }, set: { lowBatteryOff = !$0 })).tint(Theme.accent)
                 Toggle("Melding als de band niet goed zit", isOn: Binding(get: { !fitOff }, set: { fitOff = !$0 })).tint(Theme.accent)
