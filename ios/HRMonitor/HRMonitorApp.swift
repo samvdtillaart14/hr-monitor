@@ -32,7 +32,8 @@ final class AppServices {
         screen.onMorning = { MorningBrief.send(services: AppServices.shared) }
         ble.onAlarmResponse = { [weak alarm] cmd, res, body in MainActor.assumeIsolated { alarm?.bandResponse(cmd: cmd, result: res, body: body) } }
         ble.onWhoopReady = { [weak alarm] in MainActor.assumeIsolated { alarm?.bandResend() } }
-        ble.whoop.onDoubleTap = { [weak self] in MainActor.assumeIsolated { self?.bandTapped() } }
+        ble.whoop.onDoubleTap = { [weak self] t in MainActor.assumeIsolated { self?.bandTapped(now: t) } }
+        ble.whoop.onBandEvent = { [weak alarm] id, t in MainActor.assumeIsolated { alarm?.bandEvent(id: id, bandTime: t) } }
         alarm.rearm()
         // Bij 5% batterij 3× trillen, één keer per ontlading (opnieuw na opladen tot ≥ 20%).
         batterySub = ble.$battery.compactMap { $0 }.removeDuplicates().sink { [weak alarm] pct in
@@ -57,39 +58,61 @@ final class AppServices {
         }
     }
 
-    /// Dubbeltik op de band. In de eerste minuut nadat de wekker afgaat is de tik voor de wekker;
-    /// anders start of stopt hij een activiteit, met een melding als bevestiging.
+    /// Dubbeltik op de band. Vaste regels (ook uitgelegd in Instellingen → Bandbediening):
+    /// 1. Starten: dubbeltik → 1× trillen; binnen 15 s nog een dubbeltik → 2× trillen = gestart.
+    /// 2. Stoppen: één dubbeltik → 3× trillen.
+    /// 3. Eerste minuut na de wekker: dubbeltik zet alleen de wekker uit.
+    /// 4. Geen trilling = niet geteld. Elke tik komt met de uitkomst in het tiklogboek.
     func bandTapped(now: Date = Date()) {
-        guard UserDefaults.standard.object(forKey: Self.tapActivityKey) as? Bool ?? true else { return }
-        // Alleen de eerste minuut nadat de wekker afgaat is een dubbeltik voor de wekker.
-        if now.timeIntervalSince(alarm.lastFired) >= 0 && now.timeIntervalSince(alarm.lastFired) < 60 { return }
+        let log = BandTapLog.shared
+        guard UserDefaults.standard.object(forKey: Self.tapActivityKey) as? Bool ?? true else {
+            log.add(.ignored, "genegeerd: dubbeltik-bediening staat uit"); return
+        }
+        if now.timeIntervalSince(alarm.lastFired) >= 0 && now.timeIntervalSince(alarm.lastFired) < 60 {
+            log.add(.alarm, "wekker uitgezet"); return
+        }
         if alarm.schedule.enabled {
             let w = alarm.schedule.nextWake(after: now.addingTimeInterval(-60))
-            if w.rule.enabled && w.date <= now { return }
+            if w.rule.enabled && w.date <= now { log.add(.alarm, "wekker uitgezet"); return }
         }
         // Een eigen trilling kan door de band als dubbeltik gezien worden: tikken vlak daarna niet tellen.
-        if now.timeIntervalSince(alarm.lastBuzz) < 2.5 { return }
-        // Starten vraagt twee dubbeltikken binnen 15 s: één losse "dubbeltik" komt ook van stoten of
-        // de band aanraken. Stoppen blijft één dubbeltik.
+        if now.timeIntervalSince(alarm.lastBuzz) < Self.tapBlockSec {
+            log.add(.ignored, "genegeerd: te snel na een trilling (wacht 1 s)"); return
+        }
         if acts.ongoing == nil {
             let armed = tapArmed
             tapArmed = now
             guard let a = armed, now.timeIntervalSince(a) <= 15 else {
-                alarm.buzz()   // eerste dubbeltik geteld: 1× trillen, nog een keer tikken om te starten
+                feedback(.counted)
+                log.add(.counted, "1e tik geteld: binnen 15 s nog een dubbeltik om te starten")
                 return
             }
             tapArmed = nil
         }
-        guard let r = acts.toggleFromBand(store: store) else { return }
-        // Trilfeedback: 1× = eerste tik geteld, 2× = gestart, 3× = gestopt.
-        alarm.buzz(times: r.started ? 2 : 3, gap: 0.8)
+        guard let r = acts.toggleFromBand(store: store) else {
+            log.add(.ignored, "genegeerd: activiteit kon niet starten/stoppen"); return
+        }
+        feedback(r.started ? .started : .stopped)
+        log.add(r.started ? .started : .stopped, "\(r.activity.type.name) \(r.started ? "gestart" : "gestopt")")
         InsightNotifications.post("band-tik", r.started ? "\(r.activity.type.name) gestart" : "\(r.activity.type.name) gestopt",
                                   r.started ? "Dubbeltik op je band om te stoppen. Soort wijzigen kan op Vandaag."
                                             : "Opgeslagen op Vandaag.")
     }
     static let tapActivityKey = "band.tapActivity"
+    /// Na een eigen trilling zo lang geen tikken tellen.
+    static let tapBlockSec: Double = 1.0
     /// eerste dubbeltik van een start (de tweede binnen 15 s start de activiteit)
     private var tapArmed: Date?
+
+    /// Terugkoppeling op de band. Nu alleen trillen; later ook het statuslampje (groen/blauw/rood) hier.
+    func feedback(_ k: BandTapLog.Kind) {
+        switch k {
+        case .counted: alarm.buzz()
+        case .started: alarm.buzz(times: 2, gap: 0.8)
+        case .stopped: alarm.buzz(times: 3, gap: 0.8)
+        case .alarm, .ignored: break
+        }
+    }
 
     func updateWidget() {
         // Nog niets berekend (bv. vlak na het opstarten): de vorige widgetstand niet met lege waarden overschrijven.

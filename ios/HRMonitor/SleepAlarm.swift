@@ -124,7 +124,15 @@ final class SleepAlarm: ObservableObject {
     func rearm() {
         let now = Date()
         // Eerstvolgende ochtend waarop de wekker aan staat (een uitgezette dag overslaan, niet alles uitzetten).
-        guard schedule.enabled, let next = nextEnabledWake(after: now) else { disarm(); return }
+        guard schedule.enabled, var next = nextEnabledWake(after: now) else { disarm(); return }
+        // Vanochtend al (slim) gewekt: niet opnieuw voor dezelfde ochtend (dan ging hij 6-12 twee keer af),
+        // maar door naar de volgende. Eerst de band 3 min de tijd geven om af te gaan.
+        if let cur = armed, cur.fired, cur.wake == next.date {
+            guard now.timeIntervalSince(lastFired) > Self.firedHoldSec else { return }
+            guard let n = nextEnabledWake(after: next.date.addingTimeInterval(60)) else { disarm(); return }
+            next = n
+            log("Vanochtend al gewekt: wekker door naar \(Self.clock(n.date)) volgende ochtend")
+        }
         let p = plan(now: now)
         let a = Armed(wake: next.date, mode: next.rule.mode, goalSleepMin: p.goalSleepMin)
         let wp = weekPlan(after: a.wake)
@@ -174,6 +182,8 @@ final class SleepAlarm: ObservableObject {
         let now = Date()
         // Wektijd voorbij: de volgende ochtend instellen.
         if now > a.wake.addingTimeInterval(120) { armed = nil; rearm(); return }
+        // Slim gewekt: na 3 min door naar de volgende ochtend (de wekker van vanochtend van de band af).
+        if a.fired, now.timeIntervalSince(lastFired) > Self.firedHoldSec { rearm(); return }
         // Voor de zekerheid elke 3 uur opnieuw naar de band (de Whoop-app kan hem overschreven hebben).
         if !a.fired, ble.state == .connected, now.timeIntervalSince(lastBandSend) > 3 * 3600, a.wake.timeIntervalSince(now) > 300 {
             bandSentFor = nil; sendBandIfNeeded()
@@ -235,6 +245,28 @@ final class SleepAlarm: ObservableObject {
         } else {
             bandStatus = "Doel gehaald, band niet verbonden. Wekker op ingestelde tijd."
         }
+        log("Slim gewekt (doel gehaald); over 3 min door naar de volgende ochtend")
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64((Self.firedHoldSec + 5) * 1e9))
+            self.rearm()
+        }
+    }
+    /// Zo lang na slim wekken blijft de band-wekker van vanochtend staan (hij moet nog afgaan).
+    static let firedHoldSec: Double = 180
+
+    /// Band-event (0x30): wekker ingesteld/gaat af/trillen gestopt in het logboek (dedup: de band herhaalt oude events).
+    private var seenEvents = Set<String>()
+    func bandEvent(id: Int, bandTime t: UInt32) {
+        let what: String
+        switch id {
+        case 0x38: what = "wekker ingesteld"
+        case 0x39: what = "WEKKER GAAT AF"
+        case 0x64: what = "trillen gestopt"
+        default: return
+        }
+        guard seenEvents.insert("\(id):\(t)").inserted else { return }
+        if seenEvents.count > 200 { seenEvents.removeAll() }
+        log("Band: \(what) (\(Self.clock(Date(timeIntervalSince1970: Double(t)), seconds: true)))")
     }
 
     // MARK: band

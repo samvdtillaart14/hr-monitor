@@ -62,15 +62,33 @@ final class WhoopParser: ObservableObject {
     /// Live HR en RR-intervallen (ms) uit het realtime-pakket 0x28.
     var onLive: ((Int, [Int]) -> Void)?
     /// Dubbeltik op de band: firmwarelog "Double tap detected, displaying …", of een 0x30-event met een id uit `tapEventIds`.
-    var onDoubleTap: (() -> Void)?
-    /// 0x30-event-ids die een dubbeltik betekenen (nog onbekend; instelbaar via UserDefaults "band.tapEventIds").
-    var tapEventIds: Set<Int> { Set((UserDefaults.standard.array(forKey: "band.tapEventIds") as? [Int]) ?? []) }
+    var onDoubleTap: ((Date) -> Void)?
+    /// 0x30-event-ids die een dubbeltik betekenen: 0x0E (14, uit de BLE-log); aanvulbaar via UserDefaults "band.tapEventIds".
+    var tapEventIds: Set<Int> { Set((UserDefaults.standard.array(forKey: "band.tapEventIds") as? [Int]) ?? []).union([0x0E]) }
+    /// Elk band-event (0x30): soort en bandtijd (unix), bv. 0x39 = wekker gaat af.
+    var onBandEvent: ((Int, UInt32) -> Void)?
     private var lastTap = Date.distantPast
-    private func doubleTap() {
+    /// Laatste firmwareregel "Double tap … quieting haptics": die tik zette een trilling/wekker stil.
+    private var lastQuiet = Date.distantPast
+    /// `at`: moment van de tik (bij een event: aankomst, niet na de wachttijd).
+    private func doubleTap(at t: Date = Date()) {
         // log en event kunnen allebei komen: één tik binnen 1,5 s telt één keer
-        guard Date().timeIntervalSince(lastTap) > 1.5 else { return }
-        lastTap = Date()
-        onDoubleTap?()
+        guard t.timeIntervalSince(lastTap) > 1.5 else { return }
+        lastTap = t
+        onDoubleTap?(t)
+    }
+    /// Dubbeltik-event 0E: even wachten of de firmware er "quieting haptics" bij logt (dan was het wekker-uit).
+    private var seenTapEvents = Set<UInt32>()
+    private func tapEvent(bandTime t: UInt32) {
+        // De band stuurt oude events later nog eens: alleen verse (≤ 30 s) en elk tijdstip één keer.
+        let age = Date().timeIntervalSince1970 - Double(t)
+        guard abs(age) <= 30, seenTapEvents.insert(t).inserted else { return }
+        if seenTapEvents.count > 50 { seenTapEvents.removeAll() }
+        let seen = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self, Date().timeIntervalSince(self.lastQuiet) > 3 else { return }
+            self.doubleTap(at: seen)
+        }
     }
     /// Einde van een historie-burst (0x31 sub 2): de 8 bytes trim (u32 trim + u32, @21) voor de ack (cmd 23).
     var onHistoryEnd: (([UInt8]) -> Void)?
@@ -209,6 +227,7 @@ final class WhoopParser: ObservableObject {
                 // om de wekker (ook die van de Whoop-app) stil te zetten en start dus geen activiteit.
                 let l = line.lowercased()
                 if l.contains("double tap") && l.contains("displaying") { doubleTap() }
+                if l.contains("double tap") && l.contains("quiet") { lastQuiet = Date() }
             }
             if logLines.count > 50 { logLines.removeFirst(logLines.count - 50) }
         case 0x30 where b.count >= 16:
@@ -216,7 +235,8 @@ final class WhoopParser: ObservableObject {
             let id = u16(b, 10)
             logLines.append("event \(id) @ \(u32(b, 12))")
             if logLines.count > 50 { logLines.removeFirst(logLines.count - 50) }
-            if tapEventIds.contains(id) { doubleTap() }
+            onBandEvent?(id, u32(b, 12))
+            if tapEventIds.contains(id) { tapEvent(bandTime: u32(b, 12)) }
         case 0x24 where b.count >= 13:
             let res = ["mislukt", "ok", "bezig", "niet ondersteund"]
             lastResponse = "cmd \(b[10]) → " + (Int(b[12]) < res.count ? res[Int(b[12])] : "code \(b[12])")
