@@ -434,6 +434,20 @@ final class SleepAlarm: ObservableObject {
     }
 
     /// Een ander (de Whoop-app) zette een wekker op de band: na 10 s onze wekkers opnieuw zetten (hooguit 1× per 2 min).
+    /// LED-test: wekker 8 over `seconds` s, als eigen SET geteld (anders ziet foreignSet hem als Whoop-app en zet
+    /// na 10 s wekker 1 opnieuw, wat de testwekker kan overschrijven). Daarna de echte wekker opnieuw zetten.
+    func testAlarm(seconds: Double) -> String? {
+        let u = UInt32(Date().timeIntervalSince1970 + seconds)
+        let e = send(SleepPlanner.BandAlarm.set, SleepPlanner.BandAlarm.setBody(unix: u, variant: 0, alarmId: 8))
+        if e == nil {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64((seconds + 60) * 1e9))
+                self.bandResend()
+            }
+        }
+        return e
+    }
+
     private func foreignSet() {
         log("Wekker van buitenaf gezet (Whoop-app?): onze wekker wordt opnieuw gezet")
         guard Date().timeIntervalSince(lastForeignResend) > 120 else { return }
