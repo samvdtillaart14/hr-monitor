@@ -10,8 +10,12 @@ import WhoopScores
 /// Alleen deze vaste lijst kan worden verstuurd; nooit LED_DRIVE (39–44), firmware, flags of cmd 23.
 struct LedTestView: View {
     @EnvironmentObject var ble: BLEManager
+    @EnvironmentObject var alarm: SleepAlarm
     @State private var log: [String] = []
     @State private var marks: [Int: Bool] = [:]
+    /// Laatste status per kandidaat (verstuurd / antwoord van de band), zichtbaar onder de knop.
+    @State private var status: [Int: String] = [:]
+    @State private var lastSent: Int?
 
     struct Candidate: Identifiable {
         let id: Int
@@ -32,9 +36,9 @@ struct LedTestView: View {
                   hint: "Langer, zodat je goed naar het lampje kunt kijken."),
         Candidate(id: 5, title: "Trillen stoppen (cmd 122)", cmd: 122, body: { [0x01] },
                   hint: "Stopt test 4. Kijk of het lampje kort oplicht."),
-        Candidate(id: 6, title: "Wekker over 15 s (cmd 66, wekker 8)", cmd: 66,
-                  body: { SleepPlanner.BandAlarm.setBody(unix: UInt32(Date().timeIntervalSince1970 + 15), variant: 0, alarmId: 8) },
-                  hint: "Echte bandwekker op nummer 8 (Pulse gebruikt 1–7). Kijk of het lampje meedoet als hij afgaat; tik op de band om te stoppen."),
+        Candidate(id: 6, title: "Wekker over 20 s (cmd 66, wekker 8)", cmd: 66,
+                  body: { SleepPlanner.BandAlarm.setBody(unix: UInt32(Date().timeIntervalSince1970 + 20), variant: 0, alarmId: 8) },
+                  hint: "Echte bandwekker op nummer 8 (Pulse gebruikt 1–7). Je echte wekker wordt een minuut later opnieuw gezet. Kijk of het lampje meedoet als hij afgaat; tik op de band om te stoppen."),
         Candidate(id: 7, title: "Batterij opvragen (cmd 26)", cmd: 26, body: { [0x00] },
                   hint: "Alleen lezen. Misschien toont de band dan het batterijlampje."),
         Candidate(id: 8, title: "Band om of af (cmd 84)", cmd: 84, body: { [0x01] },
@@ -57,13 +61,20 @@ struct LedTestView: View {
             Section {
                 ForEach(Self.candidates) { c in
                     VStack(alignment: .leading, spacing: 6) {
-                        Button { send(c) } label: { Text("\(c.id). \(c.title)").bold() }
+                        // .borderless: anders vuurt een tik in de rij álle knoppen van die rij af (List-gedrag).
+                        Button { send(c) } label: { Label("\(c.id). \(c.title)", systemImage: "paperplane").bold() }
+                            .buttonStyle(.borderless)
                         Text(c.hint).font(.caption).foregroundStyle(Theme.muted)
+                        if let st = status[c.id] { Text(st).font(.caption.monospaced()).foregroundStyle(Theme.accent) }
                         HStack {
                             Button("👍 Lampje") { marks[c.id] = true; log.insert("#\(c.id): lampje reageerde", at: 0) }
-                                .buttonStyle(.bordered).tint(marks[c.id] == true ? .green : .gray)
+                                .buttonStyle(.borderless).padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(Color.gray.opacity(0.25)))
+                                .tint(marks[c.id] == true ? .green : .gray)
                             Button("👎 Niets") { marks[c.id] = false; log.insert("#\(c.id): niets gezien", at: 0) }
-                                .buttonStyle(.bordered).tint(marks[c.id] == false ? .red : .gray)
+                                .buttonStyle(.borderless).padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(Color.gray.opacity(0.25)))
+                                .tint(marks[c.id] == false ? .red : .gray)
                         }
                     }.padding(.vertical, 4)
                 }
@@ -81,7 +92,9 @@ struct LedTestView: View {
             ble.onAnyResponse = { cmd, res, body in
                 guard Self.candidates.contains(where: { $0.cmd == cmd }) else { return }
                 let hex = body.prefix(24).map { String(format: "%02x", $0) }.joined(separator: " ")
-                log.insert("← cmd \(cmd) \(SleepAlarm.resultText(res)) [\(hex)]", at: 0)
+                let line = "← cmd \(cmd) \(SleepAlarm.resultText(res)) [\(hex)]"
+                log.insert(line, at: 0)
+                if let id = lastSent, Self.candidates.first(where: { $0.id == id })?.cmd == cmd { status[id] = line }
             }
         }
         .onDisappear { ble.onAnyResponse = nil }
@@ -89,8 +102,10 @@ struct LedTestView: View {
 
     private func send(_ c: Candidate) {
         let b = c.body()
-        let e = c.cmd == 66 ? ble.sendBandAlarm(c.cmd, body: b) : ble.sendWhoop(cmd: c.cmd, body: b)
+        let e = c.cmd == 66 ? alarm.testAlarm(seconds: 20) : ble.sendWhoop(cmd: c.cmd, body: b)
         let hex = b.map { String(format: "%02x", $0) }.joined(separator: " ")
+        lastSent = c.id
+        status[c.id] = e.map { "✗ \($0)" } ?? "→ verstuurd, wacht op antwoord…"
         log.insert(e.map { "✗ #\(c.id) cmd \(c.cmd): \($0)" } ?? "→ #\(c.id) cmd \(c.cmd) [\(hex)]", at: 0)
     }
 }
