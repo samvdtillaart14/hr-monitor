@@ -31,7 +31,7 @@ struct BandControlView: View {
         List {
             Section {
                 rule("1×", "Starten", "Dubbeltik. De band trilt 1×. Tik binnen 15 s nog een keer dubbel: de band trilt 2× en de activiteit loopt.")
-                rule("3×", "Stoppen", "Eén dubbeltik terwijl een activiteit loopt. De band trilt 3×.")
+                rule("3×", "Stoppen", "Eén dubbeltik terwijl een activiteit loopt. De band trilt 3×. Liep hij korter dan 2 min, dan wordt hij niet opgeslagen.")
                 rule("⏰", "Wekker", "In de eerste minuut nadat de wekker afgaat zet een dubbeltik alleen de wekker uit. Er start niets.")
                 rule("–", "Geen trilling", "Dan is de tik niet geteld. Tik gewoon nog een keer. Wacht na een trilling 1 s.")
             } header: { Text("Zo werkt dubbeltikken") } footer: {
