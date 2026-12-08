@@ -94,8 +94,8 @@ final class AppServices {
         }
         feedback(r.started ? .started : .stopped)
         if !r.started && !acts.items.contains(where: { $0.id == r.activity.id }) {
-            log.add(.stopped, "\(r.activity.type.name) geannuleerd: korter dan 2 min, niet opgeslagen")
-            InsightNotifications.post("band-tik", L("Activiteit geannuleerd"), L("Korter dan 2 minuten, niet opgeslagen."))
+            log.add(.stopped, "\(r.activity.type.name) geannuleerd: te kort of geen inspanning, niet opgeslagen")
+            InsightNotifications.post("band-tik", L("Activiteit geannuleerd"), L("Te kort of geen inspanning, niet opgeslagen."))
             return
         }
         log.add(r.started ? .started : .stopped, "\(r.activity.type.name) \(r.started ? "gestart" : "gestopt")")
