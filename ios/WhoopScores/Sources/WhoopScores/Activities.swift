@@ -33,12 +33,22 @@ public struct ActivityDetectionParams: Sendable {
     public var minSamplesPerMin: Int = 6
     /// een activiteit die korter dan dit geleden eindigt kan nog lopen: nog niet melden
     public var settleSec: Double = 300
+    /// beweging van de band (q[0], ~0,01 in rust, ~0,25 bij wandelen): minuut telt als "bewegend" vanaf deze mediaan
+    public var moveThreshold: Double = 0.15
+    /// minstens dit deel van de minuten moet bewegend zijn; anders alleen verhoogde hartslag (stress, warmte, cafeïne)
+    public var minMovingFraction: Double = 0.55
+    /// bewegingscontrole alleen als minstens dit deel van de minuten bewegingsdata heeft
+    public var minMotionCoverage: Double = 0.5
     public init() {}
 }
 
 public struct DetectedActivity: Sendable, Equatable {
     public var start: Double, end: Double
     public var meanReserve: Double
+    /// deel van de minuten waarin de band bewoog; nil = te weinig bewegingsdata
+    public var movingFraction: Double? = nil
+    /// verhoogde hartslag maar nauwelijks beweging: alleen een activiteit als de iPhone wandelen/hardlopen/fietsen zag
+    public var lowMovement: Bool = false
 }
 
 extension WhoopScores {
@@ -99,6 +109,9 @@ extension WhoopScores {
         // Mediaan-HR per minuut
         var perMin: [Int: [Double]] = [:]
         for s in samples where s.hr > 0 { perMin[Int(s.t / 60), default: []].append(s.hr) }
+        // Beweging per minuut: mediaan van q[0] (bewegingsintensiteit uit het historierecord)
+        var movePerMin: [Int: [Double]] = [:]
+        for s in samples { if let q = s.q, let v = q.first, v.isFinite { movePerMin[Int(s.t / 60), default: []].append(v) } }
         let prof = cal.profile
         var reserve: [Int: Double] = [:]
         for (m, v) in perMin where v.count >= p.minSamplesPerMin {
@@ -124,7 +137,15 @@ extension WhoopScores {
             var first = runStart
             while runStart - first < p.maxLeadMin, let r = reserve[first - 1], r >= p.rampReserve,
                   out.last.map({ Double((first - 1) * 60) >= $0.end }) ?? true { first -= 1 }
-            out.append(DetectedActivity(start: Double(first * 60), end: end, meanReserve: mean))
+            // Beweging: verhoogde hartslag zonder bewegende band is (meestal) geen activiteit.
+            let mins = Array(first...last)
+            let moves = mins.compactMap { m in movePerMin[m].flatMap { $0.count >= p.minSamplesPerMin ? M.median($0) : nil } }
+            var frac: Double?
+            if Double(moves.count) >= p.minMotionCoverage * Double(mins.count) {
+                frac = Double(moves.filter { $0 >= p.moveThreshold }.count) / Double(moves.count)
+            }
+            out.append(DetectedActivity(start: Double(first * 60), end: end, meanReserve: mean,
+                                        movingFraction: frac, lowMovement: (frac ?? 1) < p.minMovingFraction))
         }
         for m in active.dropFirst() {
             // Een gat mag niet over een uitgesloten periode heen lopen.

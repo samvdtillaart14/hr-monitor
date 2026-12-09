@@ -48,6 +48,45 @@ final class ActivitiesTests: XCTestCase {
         XCTAssertTrue(WhoopScores.detectActivities(series(t0, hr), cal, now: t0 + 1e5).isEmpty)
     }
 
+    /// 1 Hz-samples met hartslag én beweging (q[0]) per minuut.
+    private func series(_ t0: Double, _ perMinute: [(hr: Double, move: Double)]) -> [Sample] {
+        perMinute.enumerated().flatMap { m, x in
+            (0..<60).map { Sample(t: t0 + Double(m * 60 + $0), hr: x.hr, q: [x.move, 0, 0, 1]) }
+        }
+    }
+
+    /// Patroon van 8-12 ochtend (synthetisch nagebootst): 12 min verhoogde hartslag terwijl de band stil is,
+    /// daarna 10 min wat beweging. Geen activiteit volgens Sam: alleen een hogere hartslag.
+    func testElevatedHeartRateWithoutMovementIsLowMovement() {
+        let rest = Array(repeating: (hr: 62.0, move: 0.01), count: 15)
+        let still = (0..<12).map { (hr: 112.0 + Double($0 % 3) * 5, move: 0.04) }
+        let moving = (0..<10).map { (hr: 140.0 - Double($0) * 4, move: 0.35) }
+        let d = WhoopScores.detectActivities(series(t0, rest + still + moving + rest), cal, now: t0 + 1e5)
+        XCTAssertEqual(d.count, 1)
+        XCTAssertTrue(d[0].lowMovement)
+        XCTAssertLessThan(d[0].movingFraction ?? 1, 0.55)
+    }
+
+    /// Patroon van de wandeling van 8-12: 15 min hartslag 110–140 en de band beweegt bijna steeds → blijft.
+    func testWalkWithMovementIsKept() {
+        let rest = Array(repeating: (hr: 70.0, move: 0.01), count: 15)
+        var walk = (0..<15).map { (hr: 112.0 + Double($0 % 4) * 7, move: 0.25) }
+        walk[11].move = 0.08    // even stilstaan
+        let d = WhoopScores.detectActivities(series(t0, rest + walk + rest), cal, now: t0 + 1e5)
+        XCTAssertEqual(d.count, 1)
+        XCTAssertFalse(d[0].lowMovement)
+        XCTAssertGreaterThan(d[0].movingFraction ?? 0, 0.8)
+    }
+
+    /// Zonder bewegingsdata (alleen live hartslag) blijft de oude herkenning op hartslag gelden.
+    func testNoMotionDataFallsBackToHeartRate() {
+        let hr = Array(repeating: 60.0, count: 10) + Array(repeating: 130.0, count: 20) + Array(repeating: 60.0, count: 10)
+        let d = WhoopScores.detectActivities(series(t0, hr), cal, now: t0 + 1e5)
+        XCTAssertEqual(d.count, 1)
+        XCTAssertNil(d[0].movingFraction)
+        XCTAssertFalse(d[0].lowMovement)
+    }
+
     func testExcludedAndOngoing() {
         let hr = Array(repeating: 130.0, count: 30)
         let s = series(t0, hr)

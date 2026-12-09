@@ -71,15 +71,26 @@ final class WhoopParser: ObservableObject {
     /// Laatste firmwareregel "Double tap … quieting haptics": die tik zette een trilling/wekker stil.
     private var lastQuiet = Date.distantPast
     /// `at`: moment van de tik (bij een event: aankomst, niet na de wachttijd).
-    private func doubleTap(at t: Date = Date()) {
-        // log en event kunnen allebei komen: één tik binnen 1,5 s telt één keer
-        guard t.timeIntervalSince(lastTap) > 1.5 else { return }
+    private func doubleTap(at t: Date = Date(), fromLog: Bool = false) {
+        if fromLog {
+            // Logregels hebben geen versheidscontrole: de band stuurt oude regels soms later in een burst
+            // (8-12, 23:05: "Hardlopen" gestart en gestopt zonder tik). Stuurt de band tik-events (0E), dan
+            // telt alleen het event; logregels alleen als terugval voor een band zonder events.
+            if Date().timeIntervalSince1970 - UserDefaults.standard.double(forKey: Self.tapEventSeenKey) < 14 * 86400 { return }
+        }
+        // Log en event kunnen allebei komen, de logregel soms seconden later: één tik telt één keer.
+        guard t.timeIntervalSince(lastTap) > (fromLog == lastTapFromLog ? 1.5 : 4) else { return }
         lastTap = t
+        lastTapFromLog = fromLog
         onDoubleTap?(t)
     }
+    private var lastTapFromLog = false
+    /// laatste moment dat een dubbeltik-event (0E) binnenkwam
+    static let tapEventSeenKey = "band.tapEventSeen"
     /// Dubbeltik-event 0E: even wachten of de firmware er "quieting haptics" bij logt (dan was het wekker-uit).
     private var seenTapEvents = Set<UInt32>()
     private func tapEvent(bandTime t: UInt32) {
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.tapEventSeenKey)
         // De band stuurt oude events later nog eens: alleen verse (≤ 30 s) en elk tijdstip één keer.
         let age = Date().timeIntervalSince1970 - Double(t)
         guard abs(age) <= 30, seenTapEvents.insert(t).inserted else { return }
@@ -226,7 +237,7 @@ final class WhoopParser: ObservableObject {
                 // Alleen de UI-melding "Double tap detected, displaying …" telt; "… quieting haptics" is een tik
                 // om de wekker (ook die van de Whoop-app) stil te zetten en start dus geen activiteit.
                 let l = line.lowercased()
-                if l.contains("double tap") && l.contains("displaying") { doubleTap() }
+                if l.contains("double tap") && l.contains("displaying") { doubleTap(fromLog: true) }
                 if l.contains("double tap") && l.contains("quiet") { lastQuiet = Date() }
             }
             if logLines.count > 50 { logLines.removeFirst(logLines.count - 50) }

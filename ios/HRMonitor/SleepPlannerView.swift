@@ -184,10 +184,13 @@ struct SleepPlannerView: View {
                     Text(override ? "Alleen deze ochtend" : "Volgens je schema").font(.caption).foregroundStyle(Theme.muted)
                 }
                 Spacer()
-                DatePicker("", selection: minuteBinding(get: { next.rule.minutes },
-                                                        set: { alarm.setOverride(minutes: $0, mode: next.rule.mode) }),
-                           displayedComponents: .hourAndMinute)
-                    .labelsHidden()
+                // Tijd kiezen alleen bij een vaste tijd; bij slaapdoel/groen herstel bepaalt de app het moment.
+                if next.rule.mode == .exact {
+                    DatePicker("", selection: minuteBinding(get: { next.rule.minutes },
+                                                            set: { alarm.setOverride(minutes: $0, mode: next.rule.mode) }),
+                               displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                }
             }
             HStack(spacing: 6) {
                 ForEach(AlarmMode.allCases, id: \.self) { m in

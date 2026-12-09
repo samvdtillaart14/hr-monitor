@@ -226,6 +226,12 @@ final class ActivityStore: ObservableObject {
             }
             var newIds: [UUID] = []
             for (f, sum) in found {
+                // Alleen verhoogde hartslag, band beweegt nauwelijks (bv. stress of warmte): alleen houden als
+                // de iPhone in die tijd wandelen/hardlopen/fietsen zag (fietsen beweegt de pols weinig).
+                if f.lowMovement, await !Self.phoneSawExercise(self.motion, Date(timeIntervalSince1970: f.start), Date(timeIntervalSince1970: f.end)) {
+                    self.dismissed.append(f.start...f.end)
+                    continue
+                }
                 var a = Activity(type: .other, start: Date(timeIntervalSince1970: f.start), end: Date(timeIntervalSince1970: f.end), auto: true)
                 self.attachRoute(&a)
                 a.summary = sum
@@ -284,6 +290,13 @@ final class ActivityStore: ObservableObject {
     @discardableResult
     func toggleFromBand(store: DayStore) -> (started: Bool, activity: Activity)? {
         if let o = ongoing {
+            // Per ongeluk gestart (stoten tegen de band telt soms als dubbeltik; 7/8-12 zes keer "Hardlopen" 0.0):
+            // korter dan 2 min, of korter dan 15 min zonder inspanning → niet opslaan.
+            if o.fromTap == true && (Date().timeIntervalSince(o.start) < Self.tapMinSec || !exerted(o, store: store)) {
+                delete(o.id)
+                var a = o; a.end = Date()
+                return (false, a)
+            }
             stop(o.id, store: store)
             return items.first { $0.id == o.id }.map { (false, $0) }
         }
@@ -296,6 +309,23 @@ final class ActivityStore: ObservableObject {
         }
         return (true, a)
     }
+
+    /// Was er inspanning tijdens een korte dubbeltik-activiteit? Vanaf 15 min altijd ja; anders moet de
+    /// mediaan-hartslag minstens op de actieve drempel van de herkenning liggen (30% hartslagreserve).
+    /// Geen hartslagdata: ja (dan niets weggooien).
+    private func exerted(_ a: Activity, store: DayStore) -> Bool {
+        let now = Date()
+        guard now.timeIntervalSince(a.start) < 900 else { return true }
+        let s = a.start.timeIntervalSince1970
+        let hr = (store.samples(day: a.start) + (Calendar.current.isDate(a.start, inSameDayAs: now) ? [] : store.samples(day: now)))
+            .filter { Double($0.t) >= s && $0.hr > 0 }.map { Double($0.hr) }.sorted()
+        guard hr.count >= 30 else { return true }
+        let p = UserProfile.current
+        return (hr[hr.count / 2] - p.restingHr) / max(1, p.maxHr - p.restingHr) >= ActivityDetectionParams().activeReserve
+    }
+
+    /// Een dubbeltik-activiteit die korter dan dit loopt wordt bij stoppen weggegooid.
+    static let tapMinSec: TimeInterval = 120
 
     /// Na zoveel seconden kijken of een dubbeltik-activiteit echte inspanning is.
     static let tapCheckSec: TimeInterval = 600
@@ -463,6 +493,21 @@ final class ActivityStore: ObservableObject {
         return await withCheckedContinuation { c in
             p.queryPedometerData(from: s, to: e) { d, _ in c.resume(returning: d.map { $0.numberOfSteps.intValue }) }
         }
+    }
+
+    /// Zag de iPhone in [s, e] minstens de helft van de tijd wandelen, hardlopen of fietsen?
+    nonisolated static func phoneSawExercise(_ m: CMMotionActivityManager, _ s: Date, _ e: Date) async -> Bool {
+        let dur = e.timeIntervalSince(s)
+        guard dur > 0, CMMotionActivityManager.isActivityAvailable(), s > Date().addingTimeInterval(-7 * 86400 + 60) else { return false }
+        let acts: [CMMotionActivity] = await withCheckedContinuation { c in
+            m.queryActivityStarting(from: s, to: e, to: .main) { a, _ in c.resume(returning: a ?? []) }
+        }
+        var moving = 0.0
+        for (i, a) in acts.enumerated() where a.confidence != .low && (a.walking || a.running || a.cycling) && !a.automotive {
+            let from = max(a.startDate, s), to = i + 1 < acts.count ? min(acts[i + 1].startDate, e) : e
+            moving += max(0, to.timeIntervalSince(from))
+        }
+        return moving >= dur * 0.5
     }
 
     /// Type uit de bewegingsherkenning van de iPhone; alleen als de telefoon is meegedragen.
