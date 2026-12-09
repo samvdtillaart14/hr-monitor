@@ -11,11 +11,11 @@
     "iconURL": "https://raw.githubusercontent.com/samvdtillaart14/hr-monitor/main/icon-512.png",
     "tintColor": "00F19F",
     "versions": [{
-      "version": "1.0.218",
-      "buildVersion": "218",
-      "date": "2026-12-06T21:00:53Z",
+      "version": "1.0.224",
+      "buildVersion": "224",
+      "date": "2026-12-09T09:36:28Z",
       "downloadURL": "https://github.com/samvdtillaart14/hr-monitor/releases/download/latest/HRMonitor.ipa",
-      "size": 2126238,
+      "size": 2130766,
       "minOSVersion": "17.0"
     }],
     "appPermissions": {
