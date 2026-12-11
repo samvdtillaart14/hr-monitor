@@ -107,7 +107,7 @@
 "Donker" = "Dark";
 "Draag de band 's nachts voor herstel." = "Wear the band at night for recovery.";
 "Band om en app verbonden? Open Vandaag na sync." = "Band on, app connected? Open Today after sync.";
-"Dubbeltik op band start/stopt activiteit" = "Double tap on band starts/stops activity";
+"Dubbeltik op band stopt activiteit" = "Double tap on band stops activity";
 "2× dubbeltik: start activiteit (zelfde soort). 1× dubbeltik: stop. Band trilt 1× bij eerste tik, 2× start, 3× stop." = "Double-tap twice: start activity (same type). Once: stop. Band buzzes 1× first tap, 2× start, 3× stop.";
 "Dutjes vandaag" = "Naps today";
 "Duur" = "Duration";

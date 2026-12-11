@@ -285,29 +285,18 @@ final class ActivityStore: ObservableObject {
     /// Activiteiten automatisch herkennen op hartslag (standaard aan); opgeslagen als "uit".
     static let autoDetectOffKey = "activity.autoDetectOff"
 
-    /// Dubbeltik op de band: loopt er een activiteit, dan stoppen; anders een nieuwe starten
-    /// (soort: dezelfde als de vorige handmatige, anders hardlopen). Geeft de gestarte/gestopte activiteit terug.
+    /// Dubbeltik op de band: alleen een lopende activiteit stoppen. Starten via de band kan niet (Sam, 11-12):
+    /// de band ziet een klap of stoot ook als dubbeltik. Starten gaat in de app of via automatische herkenning.
     @discardableResult
-    func toggleFromBand(store: DayStore) -> (started: Bool, activity: Activity)? {
-        if let o = ongoing {
-            // Per ongeluk gestart (stoten tegen de band telt soms als dubbeltik; 7/8-12 zes keer "Hardlopen" 0.0):
-            // korter dan 2 min, of korter dan 15 min zonder inspanning → niet opslaan.
-            if o.fromTap == true && (Date().timeIntervalSince(o.start) < Self.tapMinSec || !exerted(o, store: store)) {
-                delete(o.id)
-                var a = o; a.end = Date()
-                return (false, a)
-            }
-            stop(o.id, store: store)
-            return items.first { $0.id == o.id }.map { (false, $0) }
+    func stopFromBand(store: DayStore) -> Activity? {
+        guard let o = ongoing else { return nil }
+        // Per ongeluk gestart (oude dubbeltik-activiteit): korter dan 2 min, of korter dan 15 min zonder inspanning → niet opslaan.
+        if o.fromTap == true && (Date().timeIntervalSince(o.start) < Self.tapMinSec || !exerted(o, store: store)) {
+            delete(o.id)
+            return nil
         }
-        let type = items.filter { !$0.auto }.max { $0.start < $1.start }?.type ?? .running
-        var a = Activity(type: type, start: Date(), end: nil)
-        a.fromTap = true
-        add(a, store: store)
-        Timer.scheduledTimer(withTimeInterval: Self.tapCheckSec + 30, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkTapActivities(store: store) }
-        }
-        return (true, a)
+        stop(o.id, store: store)
+        return items.first { $0.id == o.id }
     }
 
     /// Was er inspanning tijdens een korte dubbeltik-activiteit? Vanaf 15 min altijd ja; anders moet de
