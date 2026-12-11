@@ -30,10 +30,10 @@ struct BandControlView: View {
     var body: some View {
         List {
             Section {
-                rule("1×", "Starten", "Dubbeltik. De band trilt 1×. Wacht 3 s en tik binnen 15 s nog een keer dubbel: na 3 s trilt de band 2× en de activiteit loopt.")
-                rule("3×", "Stoppen", "Eén dubbeltik terwijl een activiteit loopt. De band trilt 3×. Korter dan 2 min, of korter dan 15 min zonder verhoogde hartslag: dan wordt hij niet opgeslagen (per ongeluk gestart).")
+                rule("–", "Starten", "Kan niet via de band: een klap of stoot ziet de band ook als dubbeltik. Start in de app, of laat de app de activiteit automatisch herkennen.")
+                rule("3×", "Stoppen", "Eén dubbeltik terwijl een activiteit loopt. Na 3 s trilt de band 3×.")
                 rule("⏰", "Wekker", "In de eerste minuut nadat de wekker afgaat zet een dubbeltik alleen de wekker uit. Er start niets.")
-                rule("👏", "Klappen", "Tikken binnen 3 s na elkaar (klappen, stoten) tellen niet: er start of stopt niets tot het 10 s stil is.")
+                rule("👏", "Klappen", "Tikken binnen 3 s na elkaar (klappen, stoten) tellen niet: er stopt niets tot het 10 s stil is.")
                 rule("–", "Geen trilling", "Dan is de tik niet geteld. Tik gewoon nog een keer. Wacht na een trilling 1 s.")
             } header: { Text("Zo werkt dubbeltikken") } footer: {
                 Text("Tik stevig twee keer kort op de band. De app moet met de band verbonden zijn (ook op de achtergrond).")

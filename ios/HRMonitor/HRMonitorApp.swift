@@ -59,11 +59,11 @@ final class AppServices {
     }
 
     /// Dubbeltik op de band. Vaste regels (ook uitgelegd in Instellingen → Bandbediening):
-    /// 1. Starten: dubbeltik → 1× trillen; binnen 15 s nog een dubbeltik → 2× trillen = gestart.
-    /// 2. Stoppen: één dubbeltik → 3× trillen.
+    /// 1. Starten kan niet via de band (een klap of stoot ziet de band ook als dubbeltik): alleen in de app of automatisch.
+    /// 2. Stoppen: één dubbeltik terwijl een activiteit loopt → 3× trillen.
     /// 3. Eerste minuut na de wekker: dubbeltik zet alleen de wekker uit.
-    /// 4. Tikken binnen 3 s na elkaar (klappen/stoten) tellen niet; uitvoeren pas na 3 s zonder nieuwe tik.
-    /// 5. Geen trilling = niet geteld. Elke tik komt met de uitkomst in het tiklogboek.
+    /// 4. Tikken binnen 3 s na elkaar (klappen/stoten) tellen niet; stoppen pas na 3 s zonder nieuwe tik.
+    /// Elke tik komt met de uitkomst in het tiklogboek.
     func bandTapped(now: Date = Date()) {
         let log = BandTapLog.shared
         guard UserDefaults.standard.object(forKey: Self.tapActivityKey) as? Bool ?? true else {
@@ -80,48 +80,32 @@ final class AppServices {
         if now.timeIntervalSince(alarm.lastBuzz) < Self.tapBlockSec {
             log.add(.ignored, "genegeerd: te snel na een trilling (wacht 1 s)"); return
         }
+        guard acts.ongoing != nil else {
+            log.add(.ignored, "genegeerd: geen activiteit bezig (starten kan alleen in de app)"); return
+        }
         // Klappen of stoten geven tikken snel achter elkaar: elke tik binnen 3 s na de vorige = burst.
-        // Dan niets starten of stoppen, tot het 10 s stil is.
         let prev = lastRawTap
         lastRawTap = now
         if let p = prev, now.timeIntervalSince(p) < Self.burstGapSec || now < burstUntil {
             burstUntil = now.addingTimeInterval(10)
-            tapArmed = nil
             log.add(.ignored, "genegeerd: tikken snel achter elkaar (klappen/stoten?)"); return
         }
-        if acts.ongoing == nil {
-            let armed = tapArmed
-            tapArmed = now
-            guard let a = armed, now.timeIntervalSince(a) <= 15 else {
-                feedback(.counted)
-                log.add(.counted, "1e tik geteld: na de trilling binnen 15 s nog een dubbeltik om te starten")
-                return
-            }
-            tapArmed = nil
-        }
-        // Pas uitvoeren als er 3 s geen nieuwe tik volgt (anders was het een burst).
+        // Pas stoppen als er 3 s geen nieuwe tik volgt (anders was het een burst).
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(Self.burstGapSec * 1e9))
-            guard let self, self.lastRawTap == now else { return }
-            self.toggleActivity(log: log)
+            guard let self, self.lastRawTap == now, let o = self.acts.ongoing else { return }
+            let name = o.type.name
+            self.feedback(.stopped)
+            guard self.acts.stopFromBand(store: self.store) != nil else {
+                log.add(.stopped, "\(name) geannuleerd: te kort of geen inspanning, niet opgeslagen")
+                InsightNotifications.post("band-tik", L("Activiteit geannuleerd"), L("Te kort of geen inspanning, niet opgeslagen."))
+                return
+            }
+            log.add(.stopped, "\(name) gestopt")
+            InsightNotifications.post("band-tik", "\(name) gestopt", "Opgeslagen op Vandaag.")
         }
     }
 
-    private func toggleActivity(log: BandTapLog) {
-        guard let r = acts.toggleFromBand(store: store) else {
-            log.add(.ignored, "genegeerd: activiteit kon niet starten/stoppen"); return
-        }
-        feedback(r.started ? .started : .stopped)
-        if !r.started && !acts.items.contains(where: { $0.id == r.activity.id }) {
-            log.add(.stopped, "\(r.activity.type.name) geannuleerd: te kort of geen inspanning, niet opgeslagen")
-            InsightNotifications.post("band-tik", L("Activiteit geannuleerd"), L("Te kort of geen inspanning, niet opgeslagen."))
-            return
-        }
-        log.add(r.started ? .started : .stopped, "\(r.activity.type.name) \(r.started ? "gestart" : "gestopt")")
-        InsightNotifications.post("band-tik", r.started ? "\(r.activity.type.name) gestart" : "\(r.activity.type.name) gestopt",
-                                  r.started ? "Dubbeltik op je band om te stoppen. Soort wijzigen kan op Vandaag."
-                                            : "Opgeslagen op Vandaag.")
-    }
     /// Tikken dichter op elkaar dan dit = klappen/stoten; ook de wachttijd voordat een tik wordt uitgevoerd.
     static let burstGapSec: Double = 3
     private var lastRawTap: Date?
@@ -129,8 +113,6 @@ final class AppServices {
     static let tapActivityKey = "band.tapActivity"
     /// Na een eigen trilling zo lang geen tikken tellen.
     static let tapBlockSec: Double = 1.0
-    /// eerste dubbeltik van een start (de tweede binnen 15 s start de activiteit)
-    private var tapArmed: Date?
 
     /// Terugkoppeling op de band. Nu alleen trillen; later ook het statuslampje (groen/blauw/rood) hier.
     func feedback(_ k: BandTapLog.Kind) {
