@@ -222,6 +222,39 @@ final class RandgevallenTests: XCTestCase {
         XCTAssertLessThan(WhoopScores.recovery(n, history: hist, .whoopLike), 30)
     }
 
+    /// Zoals de app: herstel t.o.v. de eigen basislijn (gewone nacht 75 %, goed herstel 100 %), consistentie positief.
+    private var baselineCal: Calibration {
+        var c = Calibration.whoopLike; c.recovery.scale = "baseline"; c.recovery.wCons = 1.0; return c
+    }
+    private let normalNights = (0..<6).map { _ in
+        NightMetrics(hrv: 30, rhr: 55, resp: 15, sleepPerf: 80, skinTemp: 33.5, sufficiency: 85, efficiency: 85, consistency: 70)
+    }
+
+    func testBaselineNightGives75() {
+        let n = NightMetrics(hrv: 30, rhr: 55, resp: 15, sleepPerf: 80, skinTemp: 33.5, sufficiency: 85, efficiency: 85, consistency: 70)
+        XCTAssertEqual(WhoopScores.recovery(n, history: normalNights, baselineCal), 75)
+    }
+
+    func testClearlyBetterThanBaselineGives100() {
+        let n = NightMetrics(hrv: 36, rhr: 52, resp: 15, sleepPerf: 92, skinTemp: 33.5, sufficiency: 100, efficiency: 88, consistency: 90)
+        XCTAssertEqual(WhoopScores.recovery(n, history: normalNights, baselineCal), 100)
+    }
+
+    func testWorseThanBaselineDropsBelow50() {
+        let n = NightMetrics(hrv: 24, rhr: 60, resp: 15, sleepPerf: 60, skinTemp: 33.5, sufficiency: 65, efficiency: 80, consistency: 50)
+        XCTAssertLessThan(WhoopScores.recovery(n, history: normalNights, baselineCal), 50)
+    }
+
+    func testConsistencyRaisesRecovery() {
+        func rec(_ cons: Double) -> Int {
+            let perf = WhoopScores.sleepPerformance(asleepMin: 400, needMin: 470, efficiency: 85, consistency: cons, baselineCal)
+            let n = NightMetrics(hrv: 30, rhr: 55, resp: 15, sleepPerf: perf, skinTemp: 33.5, sufficiency: 85, efficiency: 85, consistency: cons)
+            return WhoopScores.recovery(n, history: normalNights, baselineCal)
+        }
+        XCTAssertGreaterThan(rec(95), rec(70))
+        XCTAssertLessThan(rec(40), rec(70))
+    }
+
     func testMinWakeFracLowersEfficiency() throws {
         // Slaapprestatie werd bijna altijd 100 %: efficiëntie te hoog. Met minWakeFrac hooguit ~85 %.
         var c = cal; c.sleep.minWakeFrac = 0.15

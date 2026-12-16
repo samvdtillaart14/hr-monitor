@@ -46,6 +46,11 @@ public struct Calibration: Codable, Equatable, Sendable {
         /// extra nachten komt. Met maar een paar nachten is de eigen spreiding vaak heel klein, waardoor een
         /// gewone nacht al als uitschieter telt (herstel 88–97 %). nil/0 = alleen eigen nachten.
         public var priorNights: Int? = nil
+        /// Schaal van de uitkomst. nil = sigmoid van het model (zoals Whoop, 1–99 %).
+        /// "baseline" = een nacht precies op je eigen basislijn (HRV, rust-HR, adem, temperatuur én je gemiddelde
+        /// slaapdelen) geeft `baselineScore`; duidelijk beter (≈ HRV +1 SD en rust-HR −1 SD) geeft 100 %.
+        public var scale: String? = nil
+        public var baselineScore: Double? = nil   // nil = 75
     }
     public struct Sleep: Codable, Equatable, Sendable {
         public var needBaseMin: Double = 460, needPerDebtMin: Double = 0.3, needPerStrainMin: Double = 3, strainRef: Double = 10
