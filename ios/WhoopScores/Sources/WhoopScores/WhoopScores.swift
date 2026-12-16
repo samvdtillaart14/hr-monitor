@@ -643,25 +643,48 @@ public enum WhoopScores {
         return .init(lnHrvMean: hv.0, lnHrvSd: hv.1, rhrMean: rh.0, rhrSd: rh.1, respMean: rs.0, respSd: rs.1, tempMean: tp.0, tempSd: tp.1)
     }
 
-    /// Recovery 1–99 %.
+    /// Recovery 1–99 % (sigmoid), of 1–100 % met `scale == "baseline"` (basislijn = `baselineScore`, standaard 75 %).
     public static func recovery(_ night: NightMetrics, history: [NightMetrics] = [], _ cal: Calibration = .standard) -> Int {
         let r = cal.recovery, b = baseline(from: history, cal, night: night)
         func z(_ v: Double?, _ m: Double, _ s: Double, _ fl: Double) -> Double {
             guard let v, v.isFinite else { return 0 }
             return (v - m) / max(s, fl)
         }
-        let zH = (night.hrv ?? 0) > 0 ? z(log(night.hrv!), b.lnHrvMean, b.lnHrvSd, floors.lnHrvSd) : 0
-        let zR = z(night.rhr, b.rhrMean, b.rhrSd, floors.rhrSd)
-        let zP = z(night.resp, b.respMean, b.respSd, floors.respSd)
-        let zT = z(night.skinTemp, b.tempMean, b.tempSd, floors.tempSd)
         func frac(_ v: Double?, _ ref: Double) -> Double { v.flatMap { $0.isFinite ? $0 / 100 : nil } ?? ref }
-        let sp = frac(night.sleepPerf, r.sleepRef)
-        let x = r.intercept + r.wHrv * zH + r.wRhr * zR + r.wResp * zP + r.wSleep * (sp - r.sleepRef) + r.wTemp * zT
-            + r.wHrvSleep * zH * sp
-            + r.wSuf * (frac(night.sufficiency, r.sufRef) - r.sufRef)
-            + r.wEff * (frac(night.efficiency, r.effRef) - r.effRef)
-            + r.wCons * (frac(night.consistency, r.consRef) - r.consRef)
-        return Int(M.clamp((100 * M.sigmoid(x)).rounded(), 1, 99))
+        func design(_ n: NightMetrics) -> Double {
+            let zH = (n.hrv ?? 0) > 0 ? z(log(n.hrv!), b.lnHrvMean, b.lnHrvSd, floors.lnHrvSd) : 0
+            let zR = z(n.rhr, b.rhrMean, b.rhrSd, floors.rhrSd)
+            let zP = z(n.resp, b.respMean, b.respSd, floors.respSd)
+            let zT = z(n.skinTemp, b.tempMean, b.tempSd, floors.tempSd)
+            let sp = frac(n.sleepPerf, r.sleepRef)
+            return r.intercept + r.wHrv * zH + r.wRhr * zR + r.wResp * zP + r.wSleep * (sp - r.sleepRef) + r.wTemp * zT
+                + r.wHrvSleep * zH * sp
+                + r.wSuf * (frac(n.sufficiency, r.sufRef) - r.sufRef)
+                + r.wEff * (frac(n.efficiency, r.effRef) - r.effRef)
+                + r.wCons * (frac(n.consistency, r.consRef) - r.consRef)
+        }
+        let x = design(night)
+        guard r.scale == "baseline" else { return Int(M.clamp((100 * M.sigmoid(x)).rounded(), 1, 99)) }
+
+        // Referentienacht = jouw basislijn: z-scores 0 en de slaapdelen op je eigen gemiddelde (laatste nachten).
+        let h = history.suffix(r.windowDays)
+        func avg(_ f: (NightMetrics) -> Double?) -> Double? {
+            let v = h.compactMap(f).filter { $0.isFinite }
+            return v.count >= r.minHistory ? M.mean(v) : nil
+        }
+        var ref = NightMetrics(hrv: exp(b.lnHrvMean), rhr: b.rhrMean, resp: b.respMean, sleepPerf: avg { $0.sleepPerf },
+                               skinTemp: b.tempMean, sufficiency: avg { $0.sufficiency }, efficiency: avg { $0.efficiency },
+                               consistency: avg { $0.consistency })
+        if ref.sleepPerf == nil { ref.sleepPerf = 100 * r.sleepRef }
+        let d = x - design(ref)
+        // "Goed herstel" = HRV +1 SD en rust-HR −1 SD bij gewone slaap.
+        let good = max(0.2, r.wHrv + r.wHrvSleep * frac(ref.sleepPerf, r.sleepRef) - r.wRhr)
+        let base = r.baselineScore ?? 75
+        let score = d >= 0
+            ? base + (100 - base) * d / good
+            // Slechter dan basislijn: zacht omlaag; −1 "goed" ≈ 45 %, −2 ≈ 13 % (bij basis 75).
+            : base * 2 * M.sigmoid(0.85 * d / good)
+        return Int(M.clamp(score.rounded(), 1, 100))
     }
 
     // MARK: SpO₂ (voorlopig)

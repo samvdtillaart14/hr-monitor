@@ -97,6 +97,10 @@ enum UserProfile {
         if importedCalibration != nil { c.recovery.baselinePersonal = true }
         // HRV/rust-HR altijd zoals Whoop (laatste diepe blok), ook als een oudere kalibratie "all" zegt.
         c.sleep.hrvFrom = "lastDeep"
+        // Herstel t.o.v. je eigen basislijn: een gewone nacht = 75 %, duidelijk beter = 100 % (Sam, 16-12).
+        c.recovery.scale = "baseline"
+        // Consistentie (op vaste tijden slapen) telt positief mee; de fit op de Whoop-export gaf een negatief gewicht.
+        c.recovery.wCons = max(c.recovery.wCons, 1.0)
         // Zelf ingevulde basislijn telt tot er genoeg eigen nachten zijn (daarna rekent de module met je nachten).
         let mb = manualBaseline
         if let h = mb.hrv { c.recovery.baseline.lnHrvMean = log(h); c.recovery.baselinePersonal = true }
